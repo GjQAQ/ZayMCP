@@ -38,7 +38,7 @@ Lasting choices are recorded in [docs/adr](docs/adr). Read the accepted records 
 
 A feature uses the same path under `tools` and `zosapi`. The path follows the ribbon group, and the leaf is the window, dialog, or analysis the user opens.
 
-The connection and the STA thread stay in `zosapi/session.py`. The shared read and write model used by the editors stays in `zosapi/model`. A leaf tool module imports the module-level server and decorates it.
+The connection and the STA thread stay in `zosapi/session.py`. The shared read and write model used by the editors stays in `zosapi/model`. A leaf tool module imports the module-level server and decorates it. The server imports every module under `zaymcp.tools` at startup, so a new tool module needs no registration. A module whose name starts with an underscore is treated as a helper and is not imported.
 
 ### Names
 

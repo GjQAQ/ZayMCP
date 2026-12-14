@@ -6,6 +6,7 @@ import mcp.server
 import mcp.server.mcpserver
 import mcp.server.mcpserver.exceptions
 
+import zaymcp.tools
 import zaymcp.zosapi.session
 
 __all__ = [
@@ -130,14 +131,4 @@ def main() -> None:
 
 
 # Importing a tool module registers its tools on server.
-import zaymcp.tools.file.lens.new
-import zaymcp.tools.file.lens.save
-import zaymcp.tools.setup.system.explorer
-import zaymcp.tools.setup.editors.lens_data
-import zaymcp.tools.setup.editors.multi_configuration
-import zaymcp.tools.optimize.automatic_optimization.local_optimization
-import zaymcp.tools.optimize.automatic_optimization.merit_function
-import zaymcp.tools.optimize.automatic_optimization.optimization_wizard
-import zaymcp.tools.analyze.image_quality.psf.huygens_psf
-import zaymcp.tools.analyze.image_quality.rays_and_spots.single_ray_trace
-import zaymcp.tools.analyze.others
+zaymcp.tools.load()
