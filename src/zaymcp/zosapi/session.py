@@ -13,6 +13,7 @@ import queue
 import threading
 import winreg
 
+from zaymcp.zosapi.analyze.image_quality.psf.huygens_psf import _export_huygens_psf
 from zaymcp.zosapi.analyze.image_quality.rays_and_spots.single_ray_trace import _single_ray_trace
 from zaymcp.zosapi.analyze.others import _read_first_order
 from zaymcp.zosapi.errors import OpticStudioError
@@ -405,6 +406,56 @@ class OpticStudioSession:
         """
 
         return self.call(lambda: _single_ray_trace(self._system, wavelength, hx, hy, px, py, trace_type))
+
+    def export_huygens_psf(
+        self,
+        paths: list[str],
+        field: int | list[int] = 1,
+        wavelength: int | list[int] = 1,
+        pupil_sampling: int = 64,
+        image_sampling: int = 256,
+        image_delta: float | None = None,
+        psf_type: str = 'Linear',
+        normalize: bool = True,
+        use_polarization: bool = False,
+        use_centroid: bool = False,
+    ) -> dict[str, object]:
+        """
+        Export a Huygens PSF for one or more fields and wavelengths.
+
+        ``field`` and ``wavelength`` are 1-based. A list saves every combination, in the order given. The data shape is ``(len(field), len(wavelength), Ny, Nx)``. ``.npz`` and ``.mat`` store the data, coordinates, spacing, and settings. ``x`` and ``y`` have shape ``(len(field), len(wavelength), Nx)`` and ``(len(field), len(wavelength), Ny)``. ``image_delta`` has shape ``(len(field), len(wavelength))`` because OpticStudio chooses a spacing for each wavelength. ``.png`` draws one subplot per combination, with fields as rows and wavelengths as columns.
+
+        :param list[str] paths: Full output paths. Each extension is ``.npz``, ``.mat``, or ``.png``. At least one path is required. An existing file is replaced.
+        :param int | list[int] field: 1-based field number, or a list of them.
+        :param int | list[int] wavelength: 1-based wavelength number, or a list of them.
+        :param int pupil_sampling: Pupil sampling grid size.
+        :param int image_sampling: Image sampling grid size. This sets ``Ny`` and ``Nx``.
+        :param float | None image_delta: Image sampling spacing in micrometers. ``None`` keeps the value already in the analysis, which may differ by wavelength.
+        :param str psf_type: ``Linear``, ``Log_Minus_1`` through ``Log_Minus_5``, ``Real``, ``Imaginary``, or ``Phase``.
+        :param bool normalize: Normalize the PSF to its peak.
+        :param bool use_polarization: Include polarization in the calculation.
+        :param bool use_centroid: Center the PSF on its centroid before sampling.
+        :returns: The data shape.
+        :rtype: dict[str, object]
+        :raises ValueError: A path, field, wavelength, sampling, or setting cannot be used, or the analysis fails.
+        :raises OpticStudioError: The session is already closed, or OpticStudio cannot answer.
+        """
+
+        return self.call(
+            lambda: _export_huygens_psf(
+                self._system,
+                paths,
+                field,
+                wavelength,
+                pupil_sampling,
+                image_sampling,
+                image_delta,
+                psf_type,
+                normalize,
+                use_polarization,
+                use_centroid,
+            )
+        )
 
     def first_order(self) -> dict[str, float | str | None]:
         """

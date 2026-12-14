@@ -138,5 +138,6 @@ import zaymcp.tools.setup.editors.multi_configuration
 import zaymcp.tools.optimize.automatic_optimization.local_optimization
 import zaymcp.tools.optimize.automatic_optimization.merit_function
 import zaymcp.tools.optimize.automatic_optimization.optimization_wizard
+import zaymcp.tools.analyze.image_quality.psf.huygens_psf
 import zaymcp.tools.analyze.image_quality.rays_and_spots.single_ray_trace
 import zaymcp.tools.analyze.others
