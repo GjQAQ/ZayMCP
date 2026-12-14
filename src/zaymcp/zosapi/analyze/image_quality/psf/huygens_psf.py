@@ -112,6 +112,29 @@ def _indices(name: str, value: object) -> list[int]:
     return result
 
 
+def _wavelengths(value: object) -> list[int]:
+    items = value if isinstance(value, list) else [value]
+
+    if not items:
+        raise ValueError('wavelength must contain at least one number.')
+
+    result = []
+
+    for item in items:
+        if isinstance(item, bool) or not isinstance(item, int) or item < 0:
+            raise ValueError('wavelength must contain integers of at least 0.')
+
+        result.append(item)
+
+    if len(set(result)) != len(result):
+        raise ValueError('wavelength must not contain duplicates.')
+
+    if 0 in result and result != [0]:
+        raise ValueError('wavelength 0 (all) must be used alone.')
+
+    return result
+
+
 def _sampling(name: str, value: object) -> int:
     if isinstance(value, bool) or not isinstance(value, int) or value not in _SAMPLE_SIZES:
         choices = ', '.join(str(size) for size in _SAMPLE_SIZES)
@@ -307,7 +330,8 @@ def _write_png(
                 axis.set_ylim(y_min, y_max)
 
                 if field_index == 0:
-                    axis.set_title(f'wavelength {wavelengths[wavelength_index]}', fontsize=10)
+                    label = 'all' if wavelengths[wavelength_index] == 0 else str(wavelengths[wavelength_index])
+                    axis.set_title(f'wavelength {label}', fontsize=10)
 
                 if wavelength_index == 0:
                     axis.set_ylabel(f'field {fields[field_index]}\ny (um)', fontsize=9)
@@ -414,7 +438,7 @@ def _export_huygens_psf(
 ) -> dict[str, object]:
     files = _export_paths(paths)
     fields = _indices('field', field)
-    wavelengths = _indices('wavelength', wavelength)
+    wavelengths = _wavelengths(wavelength)
     pupil_size = _sampling('pupil_sampling', pupil_sampling)
     image_size = _sampling('image_sampling', image_sampling)
     delta = _image_delta(image_delta)
@@ -465,10 +489,18 @@ def _export_huygens_psf(
                     settings.Field.SetFieldNumber(field_number),
                     'Huygens PSF',
                 )
-                _raise_analysis_message(
-                    settings.Wavelength.SetWavelengthNumber(wavelength_number),
-                    'Huygens PSF',
-                )
+
+                if wavelength_number == 0:
+                    _raise_analysis_message(
+                        settings.Wavelength.UseAllWavelengths(),
+                        'Huygens PSF',
+                    )
+                else:
+                    _raise_analysis_message(
+                        settings.Wavelength.SetWavelengthNumber(wavelength_number),
+                        'Huygens PSF',
+                    )
+
                 _raise_analysis_message(
                     analysis.ApplyAndWaitForCompletion(),
                     'Huygens PSF',

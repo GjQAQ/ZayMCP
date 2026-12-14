@@ -423,11 +423,11 @@ class OpticStudioSession:
         """
         Export a Huygens PSF for one or more fields and wavelengths.
 
-        ``field`` and ``wavelength`` are 1-based. A list saves every combination, in the order given. The data shape is ``(len(field), len(wavelength), Ny, Nx)``. ``.npz`` and ``.mat`` store the data, coordinates, spacing, and settings. ``x`` and ``y`` have shape ``(len(field), len(wavelength), Nx)`` and ``(len(field), len(wavelength), Ny)``. ``image_delta`` has shape ``(len(field), len(wavelength))`` because OpticStudio chooses a spacing for each wavelength. ``.png`` draws one subplot per combination, with fields as rows and wavelengths as columns.
+        ``field`` and ``wavelength`` are 1-based. A list saves every combination, in the order given. ``wavelength=0`` combines all active wavelengths and must be used alone; ``wavelengths`` is then ``[0]``. The data shape is ``(len(field), len(wavelength), Ny, Nx)``. ``.npz`` and ``.mat`` store the data, coordinates, spacing, and settings. ``x`` and ``y`` have shape ``(len(field), len(wavelength), Nx)`` and ``(len(field), len(wavelength), Ny)``. ``image_delta`` has shape ``(len(field), len(wavelength))`` because OpticStudio chooses a spacing for each wavelength. ``.png`` draws one subplot per combination, with fields as rows and wavelengths as columns.
 
         :param list[str] paths: Full output paths. Each extension is ``.npz``, ``.mat``, or ``.png``. At least one path is required. An existing file is replaced.
         :param int | list[int] field: 1-based field number, or a list of them.
-        :param int | list[int] wavelength: 1-based wavelength number, or a list of them.
+        :param int | list[int] wavelength: 1-based wavelength number, or a list of them. 0 uses all active wavelengths and must be used alone.
         :param int pupil_sampling: Pupil sampling grid size.
         :param int image_sampling: Image sampling grid size. This sets ``Ny`` and ``Nx``.
         :param float | None image_delta: Image sampling spacing in micrometers. ``None`` keeps the value already in the analysis, which may differ by wavelength.

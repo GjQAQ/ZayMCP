@@ -14,7 +14,7 @@ __all__ = [
     description=(
         'Export a Huygens PSF to `.npz`, `.mat`, and/or `.png`. '
         '`paths` lists full output paths, and each extension selects a format. '
-        '`field` and `wavelength` accept one number or a list. '
+        '`field` and `wavelength` accept one number or a list; `wavelength=0` uses all active wavelengths. '
         'The array shape is `(field, wavelength, y, x)`. '
     ),
 )
@@ -45,6 +45,8 @@ def export_huygens_psf(
     Export a Huygens PSF for one or more fields and wavelengths.
 
     ``field`` and ``wavelength`` are 1-based. A list saves every combination, in the order given.
+    ``wavelength=0`` combines all active wavelengths and must be used alone; ``wavelengths`` is then ``[0]``.
+    The all-wavelength grid is OpticStudio's weighted combination of the active wavelengths.
     The data shape is ``(len(field), len(wavelength), Ny, Nx)``.
     ``.npz`` and ``.mat`` store ``data``, ``fields``, ``wavelengths``, ``x``, ``y``,
     ``image_delta``, and the settings.
@@ -57,7 +59,7 @@ def export_huygens_psf(
 
     :param paths: Full output paths. Each extension is ``.npz``, ``.mat``, or ``.png``. At least one path is required. An existing file is replaced.
     :param field: 1-based field number, or a list of them.
-    :param wavelength: 1-based wavelength number, or a list of them.
+    :param wavelength: 1-based wavelength number, or a list of them. 0 uses all active wavelengths and must be used alone.
     :param pupil_sampling: Pupil sampling grid size. One of 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, or 16384.
     :param image_sampling: Image sampling grid size. The same values as ``pupil_sampling``. This sets ``Ny`` and ``Nx``.
     :param image_delta: Image sampling spacing in micrometers. ``None`` keeps the value already in the analysis, which may differ by wavelength.
