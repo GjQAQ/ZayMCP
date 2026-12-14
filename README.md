@@ -103,6 +103,7 @@ Each tool's arguments and return fields travel with the tool schema the host rec
 | `get_first_order` | Return effective focal length, entrance pupil diameter, F-numbers, and total length. |
 | `get_single_ray_trace` | Trace one ray and return the Single Ray Trace table. |
 | `export_huygens_psf` | Export a Huygens PSF to `.npz`, `.mat`, and/or `.png` for one or more fields and wavelengths. |
+| `export_fft_psf` | Export an FFT PSF to `.npz`, `.mat`, and/or `.png` for one or more fields and wavelengths. |
 
 </details>
 

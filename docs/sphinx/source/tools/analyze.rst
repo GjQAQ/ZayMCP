@@ -1,7 +1,7 @@
 Analyze
 =======
 
-First-order values, the Single Ray Trace table, and the Huygens PSF export.
+First-order values, the Single Ray Trace table, and the Huygens and FFT PSF exports.
 
 First order
 -----------
@@ -19,4 +19,10 @@ Huygens PSF
 -----------
 
 .. automodule:: zaymcp.tools.analyze.image_quality.psf.huygens_psf
+   :members:
+
+FFT PSF
+-------
+
+.. automodule:: zaymcp.tools.analyze.image_quality.psf.fft_psf
    :members:

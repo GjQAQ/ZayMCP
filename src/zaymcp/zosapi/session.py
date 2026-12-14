@@ -13,6 +13,7 @@ import queue
 import threading
 import winreg
 
+from zaymcp.zosapi.analyze.image_quality.psf.fft_psf import _export_fft_psf
 from zaymcp.zosapi.analyze.image_quality.psf.huygens_psf import _export_huygens_psf
 from zaymcp.zosapi.analyze.image_quality.rays_and_spots.single_ray_trace import (
     _single_ray_trace,
@@ -463,6 +464,56 @@ class OpticStudioSession:
                 normalize,
                 use_polarization,
                 use_centroid,
+            )
+        )
+
+    def export_fft_psf(
+        self,
+        paths: list[str],
+        field: int | list[int] = 1,
+        wavelength: int | list[int] = 1,
+        pupil_sampling: int = 64,
+        image_sampling: int = 256,
+        image_delta: float | None = None,
+        psf_type: str = 'Linear',
+        normalize: bool = True,
+        use_polarization: bool = False,
+        surface: int | None = None,
+    ) -> dict[str, object]:
+        """
+        Export an FFT PSF for one or more fields and wavelengths.
+
+        ``pupil_sampling`` sets ``SampleSize`` and ``image_sampling`` sets ``OutputSize``. OpticStudio caps the output grid at twice the pupil sampling, so the returned ``shape`` may be smaller than ``image_sampling``. ``field`` and ``wavelength`` are 1-based; ``wavelength=0`` combines all active wavelengths and must be used alone. ``surface`` is ``None`` for the image surface, or a surface number. The data layout matches :meth:`export_huygens_psf`, but ``.npz`` and ``.mat`` do not include ``use_centroid``.
+
+        :param list[str] paths: Full output paths. Each extension is ``.npz``, ``.mat``, or ``.png``. At least one path is required. An existing file is replaced.
+        :param int | list[int] field: 1-based field number, or a list of them.
+        :param int | list[int] wavelength: 1-based wavelength number, or a list of them. 0 uses all active wavelengths and must be used alone.
+        :param int pupil_sampling: Pupil sampling grid size.
+        :param int image_sampling: Output grid size. The actual grid is capped at twice ``pupil_sampling``.
+        :param float | None image_delta: Image sampling spacing in micrometers. ``None`` keeps the value already in the analysis, which may differ by wavelength.
+        :param str psf_type: ``Linear``, ``Log``, ``Phase``, ``Real``, or ``Imaginary``.
+        :param bool normalize: Normalize the PSF to its peak.
+        :param bool use_polarization: Include polarization in the calculation.
+        :param int | None surface: Surface number, or ``None`` for the image surface.
+        :returns: The data shape.
+        :rtype: dict[str, object]
+        :raises ValueError: A path, field, wavelength, sampling, surface, or setting cannot be used, or the analysis fails.
+        :raises OpticStudioError: The session is already closed, or OpticStudio cannot answer.
+        """
+
+        return self.call(
+            lambda: _export_fft_psf(
+                self._system,
+                paths,
+                field,
+                wavelength,
+                pupil_sampling,
+                image_sampling,
+                image_delta,
+                psf_type,
+                normalize,
+                use_polarization,
+                surface,
             )
         )
 
