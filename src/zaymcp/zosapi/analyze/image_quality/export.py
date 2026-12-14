@@ -99,6 +99,13 @@ def _indices(name: str, value: object) -> list[int]:
     return result
 
 
+def _selection(name: str, value: object, count: int) -> list[int]:
+    if value is None:
+        return list(range(1, count + 1))
+
+    return _indices(name, value)
+
+
 def _wavelengths(value: object) -> list[int]:
     items = value if isinstance(value, list) else [value]
 

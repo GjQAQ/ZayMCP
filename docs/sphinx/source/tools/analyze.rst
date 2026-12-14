@@ -1,8 +1,9 @@
 Analyze
 =======
 
-First-order values, the Single Ray Trace table, the Huygens and FFT PSF
-exports, the Huygens and FFT MTF exports, and the Wavefront Map export.
+First-order values, the Single Ray Trace table, the Matrix Spot Diagram, the
+Huygens and FFT PSF exports, the Huygens and FFT MTF exports, and the Wavefront
+Map export.
 
 First order
 -----------
@@ -14,6 +15,12 @@ Single Ray Trace
 ----------------
 
 .. automodule:: zaymcp.tools.analyze.image_quality.rays_and_spots.single_ray_trace
+   :members:
+
+Matrix Spot Diagram
+-------------------
+
+.. automodule:: zaymcp.tools.analyze.image_quality.rays_and_spots.matrix_spot
    :members:
 
 Huygens PSF

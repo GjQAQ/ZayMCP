@@ -17,6 +17,9 @@ from zaymcp.zosapi.analyze.image_quality.mtf.fft_mtf import _export_fft_mtf
 from zaymcp.zosapi.analyze.image_quality.mtf.huygens_mtf import _export_huygens_mtf
 from zaymcp.zosapi.analyze.image_quality.psf.fft_psf import _export_fft_psf
 from zaymcp.zosapi.analyze.image_quality.psf.huygens_psf import _export_huygens_psf
+from zaymcp.zosapi.analyze.image_quality.rays_and_spots.matrix_spot import (
+    _export_matrix_spot,
+)
 from zaymcp.zosapi.analyze.image_quality.rays_and_spots.single_ray_trace import (
     _single_ray_trace,
 )
@@ -429,6 +432,50 @@ class OpticStudioSession:
         return self.call(
             lambda: _single_ray_trace(
                 self._system, wavelength, hx, hy, px, py, trace_type
+            )
+        )
+
+    def export_matrix_spot(
+        self,
+        paths: list[str],
+        field: int | list[int] | None = None,
+        wavelength: int | list[int] | None = None,
+        ray_density: int = 6,
+        pattern: str = 'Hexapolar',
+        refer_to: str = 'ChiefRay',
+        ignore_lateral_color: bool = False,
+        surface: int | None = None,
+    ) -> dict[str, object]:
+        """
+        Export a Matrix Spot Diagram for the selected fields and wavelengths.
+
+        ``field`` and ``wavelength`` are 1-based. ``None`` selects every field or wavelength. The data shape is ``(len(field), len(wavelength), ray)``. Ray coordinates are in micrometers; a ray that does not reach the surface is ``NaN``. ``.npz`` and ``.mat`` store the ray coordinates, pupil pattern, spot radii, reference points, and settings. ``.png`` draws one spot diagram per field and wavelength, with fields as rows and wavelengths as columns.
+
+        :param list[str] paths: Full output paths. Each extension is ``.npz``, ``.mat``, or ``.png``. At least one path is required. An existing file is replaced.
+        :param int | list[int] | None field: 1-based field number, a list of them, or ``None`` for every field.
+        :param int | list[int] | None wavelength: 1-based wavelength number, a list of them, or ``None`` for every wavelength.
+        :param int ray_density: Number of rings or points in the pupil pattern. An integer from 1 to 64.
+        :param str pattern: ``Square``, ``Hexapolar``, or ``Dithered``.
+        :param str refer_to: ``ChiefRay``, ``Centroid``, ``Middle``, or ``Vertex``.
+        :param bool ignore_lateral_color: Reference each field and wavelength independently.
+        :param int | None surface: Surface number, or ``None`` for the image surface.
+        :returns: The data shape and the exported field and wavelength numbers.
+        :rtype: dict[str, object]
+        :raises ValueError: A path, field, wavelength, density, pattern, reference, surface, or setting cannot be used, or the analysis fails.
+        :raises OpticStudioError: The session is already closed, or OpticStudio cannot answer.
+        """
+
+        return self.call(
+            lambda: _export_matrix_spot(
+                self._system,
+                paths,
+                field,
+                wavelength,
+                ray_density,
+                pattern,
+                refer_to,
+                ignore_lateral_color,
+                surface,
             )
         )
 
