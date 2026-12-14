@@ -1,6 +1,5 @@
 """Analyze results that are not their own window."""
 
-
 import mcp.server.mcpserver
 
 import zaymcp.server as mcp_server
@@ -8,6 +7,7 @@ import zaymcp.server as mcp_server
 __all__ = [
     'get_first_order',
 ]
+
 
 @mcp_server.server.tool(
     description=(

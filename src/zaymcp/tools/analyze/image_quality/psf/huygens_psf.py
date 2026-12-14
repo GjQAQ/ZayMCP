@@ -10,6 +10,7 @@ __all__ = [
     'export_huygens_psf',
 ]
 
+
 @mcp_server.server.tool(
     description=(
         'Export a Huygens PSF to `.npz`, `.mat`, and/or `.png`. '

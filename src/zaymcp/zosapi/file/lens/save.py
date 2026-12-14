@@ -22,7 +22,9 @@ def _save_lens(system, path: str | None) -> None:
     # A failed save leaves the Interactive Extension session open, so this raises ValueError.
     if path is None:
         if text(system.SystemFile) == '':
-            raise ValueError('The lens has not been saved. Pass path to save it as a new file.')
+            raise ValueError(
+                'The lens has not been saved. Pass path to save it as a new file.'
+            )
 
         try:
             system.Save()

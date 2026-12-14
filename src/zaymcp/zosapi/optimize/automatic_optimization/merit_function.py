@@ -216,7 +216,9 @@ class MeritFunction:
     def _prepare(
         self,
         values: dict[str, object],
-    ) -> tuple[str | None, dict[str, object] | None, str | None, list[tuple[Attribute, object]]]:
+    ) -> tuple[
+        str | None, dict[str, object] | None, str | None, list[tuple[Attribute, object]]
+    ]:
         # Convert every value before changing an operand, so a bad key leaves the editor unchanged.
         by_name = {item.name: item for item in self.attributes}
         operand_type = None
@@ -247,7 +249,9 @@ class MeritFunction:
 
             if attribute is None:
                 allowed = self._writable_names()
-                raise ValueError(f'Unknown setting {key!r}. Expected one of: {allowed}.')
+                raise ValueError(
+                    f'Unknown setting {key!r}. Expected one of: {allowed}.'
+                )
 
             if not attribute.writable:
                 raise ValueError(f'{key} is read-only.')
@@ -268,7 +272,9 @@ class MeritFunction:
 
         for key, item in value.items():
             if key not in columns:
-                raise ValueError(f'Unknown parameter column {key!r}. Expected a name such as Param1.')
+                raise ValueError(
+                    f'Unknown parameter column {key!r}. Expected a name such as Param1.'
+                )
 
             if isinstance(item, bool) or not isinstance(item, (int, float, str)):
                 raise TypeError(f'{key} must be a number or a string.')
@@ -303,11 +309,17 @@ class MeritFunction:
         if operand_type is not None:
             self._change_type(row, operand_type)
 
-        converted = [] if parameters is None else self._converted_parameters(row, parameters)
-        comment_cell = None if comment is None else self._comment_for_write(row, comment)
+        converted = (
+            [] if parameters is None else self._converted_parameters(row, parameters)
+        )
+        comment_cell = (
+            None if comment is None else self._comment_for_write(row, comment)
+        )
 
         for attribute, value in columns:
-            if attribute.name in _VALUE_COLUMNS and not _value_column_used(row, attribute.name):
+            if attribute.name in _VALUE_COLUMNS and not _value_column_used(
+                row, attribute.name
+            ):
                 raise ValueError(f'{attribute.name} is not used by this operand.')
 
             attribute._place(row, value)
@@ -328,7 +340,9 @@ class MeritFunction:
         if changed is False:
             raise ValueError(f'Operand type {name} could not be applied.')
 
-    def _converted_parameters(self, row, parameters: dict[str, object]) -> list[tuple[object, object]]:
+    def _converted_parameters(
+        self, row, parameters: dict[str, object]
+    ) -> list[tuple[object, object]]:
         active = _active_operand_cells(row)
         converted = []
 
@@ -337,7 +351,9 @@ class MeritFunction:
 
             if cell is None:
                 choices = ', '.join(active) if active else 'none'
-                raise ValueError(f'{key} is not used by this operand type. Expected one of: {choices}.')
+                raise ValueError(
+                    f'{key} is not used by this operand type. Expected one of: {choices}.'
+                )
 
             if bool(cell.IsReadOnly):
                 raise ValueError(f'{key} is read-only.')
@@ -379,11 +395,13 @@ class MeritFunction:
         parameters = []
 
         for name, cell in _active_operand_cells(row).items():
-            parameters.append({
-                'column': name,
-                'header': text(cell.Header),
-                'value': _cell_value(cell),
-            })
+            parameters.append(
+                {
+                    'column': name,
+                    'header': text(cell.Header),
+                    'value': _cell_value(cell),
+                }
+            )
 
         return parameters
 

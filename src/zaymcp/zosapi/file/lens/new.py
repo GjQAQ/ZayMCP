@@ -16,7 +16,9 @@ def _new_lens(system, discard_changes: bool) -> None:
         raise ValueError(f'The lens could not be created. {exc}') from exc
 
     if needs_save and not discard_changes:
-        raise ValueError('The lens has unsaved changes. Save it, or pass discard_changes to replace it.')
+        raise ValueError(
+            'The lens has unsaved changes. Save it, or pass discard_changes to replace it.'
+        )
 
     try:
         system.New(False)

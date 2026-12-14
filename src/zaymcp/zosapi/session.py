@@ -47,7 +47,7 @@ __all__ = [
 COINIT_APARTMENTTHREADED: int = 2
 
 #: OpticStudio release this server supports.
-SUPPORTED_RELEASE: str = "2024 R2"
+SUPPORTED_RELEASE: str = '2024 R2'
 
 
 class OpticStudioSession:
@@ -75,7 +75,7 @@ class OpticStudioSession:
         self._closed = False
         self._application = None
         self._system = None
-        self._thread = threading.Thread(target=self._run, name="zos-api")
+        self._thread = threading.Thread(target=self._run, name='zos-api')
 
         self._thread.start()
         self._ready.wait()
@@ -157,7 +157,9 @@ class OpticStudioSession:
 
         return self.call(lambda: section.read(self._system.SystemData))
 
-    def set_system_data(self, name: str, values: dict[str, object]) -> dict[str, object] | list[dict[str, object]]:
+    def set_system_data(
+        self, name: str, values: dict[str, object]
+    ) -> dict[str, object] | list[dict[str, object]]:
         """
         Change keys in one System Explorer setting group and return the group.
 
@@ -340,7 +342,9 @@ class OpticStudioSession:
 
         return self.call(change)
 
-    def apply_optimization_wizard(self, values: dict[str, object] | None = None) -> dict[str, object]:
+    def apply_optimization_wizard(
+        self, values: dict[str, object] | None = None
+    ) -> dict[str, object]:
         """
         Apply the Optimization Wizard and return the settings and operands.
 
@@ -387,7 +391,9 @@ class OpticStudioSession:
         :raises OpticStudioError: The session is already closed, or OpticStudio cannot answer.
         """
 
-        return self.call(lambda: _run_local_optimization(self._system, algorithm, cycles))
+        return self.call(
+            lambda: _run_local_optimization(self._system, algorithm, cycles)
+        )
 
     def single_ray_trace(
         self,
@@ -415,7 +421,11 @@ class OpticStudioSession:
         :raises OpticStudioError: The session is already closed, or OpticStudio cannot answer.
         """
 
-        return self.call(lambda: _single_ray_trace(self._system, wavelength, hx, hy, px, py, trace_type))
+        return self.call(
+            lambda: _single_ray_trace(
+                self._system, wavelength, hx, hy, px, py, trace_type
+            )
+        )
 
     def export_huygens_psf(
         self,
@@ -583,7 +593,7 @@ class OpticStudioSession:
 
         # Hand function to the ZOS-API thread and wait for its result.
         if self._closed:
-            raise OpticStudioError("The OpticStudio session is closed.")
+            raise OpticStudioError('The OpticStudio session is closed.')
 
         done = queue.Queue(maxsize=1)
         self._jobs.put((function, done))
@@ -629,7 +639,7 @@ class OpticStudioSession:
         import pythonnet
 
         # ZOS-API is built on .NET Framework, so pythonnet must load that runtime.
-        pythonnet.load("netfx")
+        pythonnet.load('netfx')
 
         import clr
 
@@ -641,15 +651,15 @@ class OpticStudioSession:
         self.installation_directory = directory
 
         # These two assemblies are the ZOS-API itself, loaded from that installation.
-        clr.AddReference(os.path.join(directory, "ZOSAPI.dll"))
-        clr.AddReference(os.path.join(directory, "ZOSAPI_Interfaces.dll"))
+        clr.AddReference(os.path.join(directory, 'ZOSAPI.dll'))
+        clr.AddReference(os.path.join(directory, 'ZOSAPI_Interfaces.dll'))
 
         import ZOSAPI
 
         connection = ZOSAPI.ZOSAPI_Connection()
 
         if connection is None:
-            raise OpticStudioError("Unable to initialize the ZOS-API connection.")
+            raise OpticStudioError('Unable to initialize the ZOS-API connection.')
 
         # Attach to the Interactive Extension dialog the user already opened.
         # Instance 0 means whichever waiting window is available.
@@ -669,14 +679,16 @@ class OpticStudioSession:
         if not application.IsValidLicenseForAPI:
             status = str(application.LicenseStatus)
             application.CloseApplication()
-            raise OpticStudioError(f"The license is not valid for the ZOS-API ({status}).")
+            raise OpticStudioError(
+                f'The license is not valid for the ZOS-API ({status}).'
+            )
 
         # PrimarySystem is the lens currently displayed in that window.
         system = application.PrimarySystem
 
         if system is None:
             application.CloseApplication()
-            raise OpticStudioError("Unable to acquire the primary system.")
+            raise OpticStudioError('Unable to acquire the primary system.')
 
         self._application = application
         self._system = system
@@ -685,23 +697,23 @@ class OpticStudioSession:
         # Read on the ZOS-API thread. File versions come from OpticStudio.exe; the rest come from the open application.
         import System.Diagnostics
 
-        executable = os.path.join(self.installation_directory, "OpticStudio.exe")
+        executable = os.path.join(self.installation_directory, 'OpticStudio.exe')
         info = System.Diagnostics.FileVersionInfo.GetVersionInfo(executable)
         application = self._application
 
         return {
-            "product_name": text(info.ProductName),
-            "product_version": text(info.ProductVersion),
-            "file_version": text(info.FileVersion),
-            "file_description": text(info.FileDescription),
-            "opticstudio_version": int(application.OpticStudioVersion),
-            "zos_major_version": int(application.ZOSMajorVersion),
-            "zos_minor_version": int(application.ZOSMinorVersion),
-            "zos_service_pack": int(application.ZOSSPVersion),
-            "license_status": str(application.LicenseStatus),
-            "mode": str(application.Mode),
-            "installation_directory": self.installation_directory,
-            "supported_release": SUPPORTED_RELEASE,
+            'product_name': text(info.ProductName),
+            'product_version': text(info.ProductVersion),
+            'file_version': text(info.FileVersion),
+            'file_description': text(info.FileDescription),
+            'opticstudio_version': int(application.OpticStudioVersion),
+            'zos_major_version': int(application.ZOSMajorVersion),
+            'zos_minor_version': int(application.ZOSMinorVersion),
+            'zos_service_pack': int(application.ZOSSPVersion),
+            'license_status': str(application.LicenseStatus),
+            'mode': str(application.Mode),
+            'installation_directory': self.installation_directory,
+            'supported_release': SUPPORTED_RELEASE,
         }
 
     def _read_lens_file(self) -> dict[str, str | bool]:
@@ -710,14 +722,14 @@ class OpticStudioSession:
         title_notes = system.SystemData.TitleNotes
 
         return {
-            "file": text(system.SystemFile),
-            "name": text(system.SystemName),
-            "title": text(title_notes.Title),
-            "author": text(title_notes.Author),
-            "notes": text(title_notes.Notes),
-            "mode": str(system.Mode),
-            "needs_save": bool(system.NeedsSave),
-            "is_project_directory": bool(system.IsProjectDirectory),
+            'file': text(system.SystemFile),
+            'name': text(system.SystemName),
+            'title': text(title_notes.Title),
+            'author': text(title_notes.Author),
+            'notes': text(title_notes.Notes),
+            'mode': str(system.Mode),
+            'needs_save': bool(system.NeedsSave),
+            'is_project_directory': bool(system.IsProjectDirectory),
         }
 
     def _close_application(self):
@@ -738,28 +750,28 @@ def _initialize_sta():
     result = ole32.CoInitializeEx(None, COINIT_APARTMENTTHREADED)
 
     if result < 0:
-        raise OpticStudioError("The ZOS-API thread could not join an STA.")
+        raise OpticStudioError('The ZOS-API thread could not join an STA.')
 
 
 def _opticstudio_running() -> bool:
     # Checked before ConnectAsExtension, which can start a Server-mode process of its own.
     import System.Diagnostics
 
-    return len(System.Diagnostics.Process.GetProcessesByName("OpticStudio")) > 0
+    return len(System.Diagnostics.Process.GetProcessesByName('OpticStudio')) > 0
 
 
 def _extension_unavailable(running: bool) -> str:
     # ConnectAsExtension reports a missing extension as a Server-mode application with no license.
     if running:
         return (
-            "OpticStudio is running, but no Interactive Extension session is waiting. "
-            "In OpticStudio, open Programming > ZOS-API.NET Applications > Interactive Extension, "
-            "then try again. Only one external program can be connected at a time."
+            'OpticStudio is running, but no Interactive Extension session is waiting. '
+            'In OpticStudio, open Programming > ZOS-API.NET Applications > Interactive Extension, '
+            'then try again. Only one external program can be connected at a time.'
         )
 
     return (
-        "OpticStudio is not running. Start OpticStudio, open Programming > ZOS-API.NET Applications "
-        "> Interactive Extension, then try again."
+        'OpticStudio is not running. Start OpticStudio, open Programming > ZOS-API.NET Applications '
+        '> Interactive Extension, then try again.'
     )
 
 
@@ -782,17 +794,17 @@ def locate_opticstudio(directory: str | None) -> str:
 
     if directory:
         if not initializer.Initialize(directory):
-            raise OpticStudioError(f"Unable to initialize OpticStudio at {directory}.")
+            raise OpticStudioError(f'Unable to initialize OpticStudio at {directory}.')
     elif not initializer.Initialize():
-        directory = os.environ.get("OPTICSTUDIO_DIRECTORY")
+        directory = os.environ.get('OPTICSTUDIO_DIRECTORY')
 
         if not directory:
             raise OpticStudioError(
-                "Unable to locate OpticStudio. Set OPTICSTUDIO_DIRECTORY to the installation directory."
+                'Unable to locate OpticStudio. Set OPTICSTUDIO_DIRECTORY to the installation directory.'
             )
 
         if not initializer.Initialize(directory):
-            raise OpticStudioError(f"Unable to initialize OpticStudio at {directory}.")
+            raise OpticStudioError(f'Unable to initialize OpticStudio at {directory}.')
 
     return str(initializer.GetZemaxDirectory())
 
@@ -807,13 +819,13 @@ def require_supported_release(directory: str) -> None:
 
     import System.Diagnostics
 
-    executable = os.path.join(directory, "OpticStudio.exe")
+    executable = os.path.join(directory, 'OpticStudio.exe')
     info = System.Diagnostics.FileVersionInfo.GetVersionInfo(executable)
-    numbers = str(info.ProductVersion).split(".")
+    numbers = str(info.ProductVersion).split('.')
 
-    if numbers[:2] != ["24", "2"]:
+    if numbers[:2] != ['24', '2']:
         raise OpticStudioError(
-            f"OpticStudio {SUPPORTED_RELEASE} is the supported release. Found {info.ProductVersion}."
+            f'OpticStudio {SUPPORTED_RELEASE} is the supported release. Found {info.ProductVersion}.'
         )
 
 
@@ -827,12 +839,12 @@ def net_helper_path() -> str:
     """
 
     # ZemaxRoot is the data folder OpticStudio created, not the program directory.
-    key = winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Zemax")
+    key = winreg.OpenKey(winreg.HKEY_CURRENT_USER, r'Software\Zemax')
 
     try:
-        root, _value_type = winreg.QueryValueEx(key, "ZemaxRoot")
+        root, _value_type = winreg.QueryValueEx(key, 'ZemaxRoot')
     finally:
         winreg.CloseKey(key)
 
     # "ZemaxData" folder under installation directory of zemax
-    return os.path.join(root, "ZOS-API", "Libraries", "ZOSAPI_NetHelper.dll")
+    return os.path.join(root, 'ZOS-API', 'Libraries', 'ZOSAPI_NetHelper.dll')

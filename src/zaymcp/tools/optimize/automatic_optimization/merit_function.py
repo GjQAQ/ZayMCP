@@ -12,6 +12,7 @@ __all__ = [
     'set_merit_rows',
 ]
 
+
 @mcp_server.server.tool(
     description=(
         'Return the Merit Function Editor operands, or one operand when `operand` is given. '
@@ -69,7 +70,8 @@ def set_merit_rows(
     ctx: mcp.server.mcpserver.Context,
     action: typing.Literal['change', 'add', 'remove'],
     number: int,
-    values: dict[str, str | float | bool | int | dict[str, str | float | int]] | None = None,
+    values: dict[str, str | float | bool | int | dict[str, str | float | int]]
+    | None = None,
 ) -> dict[str, object]:
     """
     Change, insert, or remove one Merit Function Editor operand and return the editor.
@@ -82,7 +84,9 @@ def set_merit_rows(
     :raises ValueError: The action, number, or values cannot be applied.
     """
 
-    return mcp_server.read(ctx, lambda session: session.set_merit_rows(action, number, values))
+    return mcp_server.read(
+        ctx, lambda session: session.set_merit_rows(action, number, values)
+    )
 
 
 @mcp_server.server.tool(

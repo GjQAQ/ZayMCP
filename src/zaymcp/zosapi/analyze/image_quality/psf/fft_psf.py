@@ -70,7 +70,9 @@ def _export_fft_psf(
 
     import ZOSAPI
 
-    analysis = system.Analyses.New_Analysis_SettingsFirst(ZOSAPI.Analysis.AnalysisIDM.FftPsf)
+    analysis = system.Analyses.New_Analysis_SettingsFirst(
+        ZOSAPI.Analysis.AnalysisIDM.FftPsf
+    )
 
     if analysis is None:
         raise ValueError('The FFT PSF could not be opened.')
@@ -207,7 +209,12 @@ def _export_fft_psf(
             )
 
         return {
-            'shape': [len(fields), len(wavelengths), int(data.shape[2]), int(data.shape[3])],
+            'shape': [
+                len(fields),
+                len(wavelengths),
+                int(data.shape[2]),
+                int(data.shape[3]),
+            ],
         }
     finally:
         _close_analysis(analysis)

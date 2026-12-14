@@ -17,7 +17,7 @@ __all__ = [
 ]
 
 #: Name announced to an MCP host.
-SERVER_NAME: str = "zaymcp"
+SERVER_NAME: str = 'zaymcp'
 
 
 class OpticStudioConnection:
@@ -99,6 +99,7 @@ def read(ctx, load):
         # TypeError and ValueError are anticipated tool failures. Left as they are, the host only sees "Error executing tool".
         raise mcp.server.mcpserver.exceptions.ToolError(str(exc)) from exc
 
+
 @server.tool(
     description='Return version, license, and connection details for the OpticStudio window.',
 )
@@ -123,6 +124,7 @@ def get_opticstudio_version(ctx: mcp.server.mcpserver.Context) -> dict[str, str 
     """
 
     return read(ctx, lambda session: session.version())
+
 
 def main() -> None:
     """Serve MCP over stdio until the host closes the connection."""

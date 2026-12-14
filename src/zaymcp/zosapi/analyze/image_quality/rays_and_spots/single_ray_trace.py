@@ -28,7 +28,11 @@ def _ray_trace_request(
     py: object,
     trace_type: object,
 ) -> dict[str, object]:
-    if isinstance(wavelength, bool) or not isinstance(wavelength, int) or wavelength < 1:
+    if (
+        isinstance(wavelength, bool)
+        or not isinstance(wavelength, int)
+        or wavelength < 1
+    ):
         raise ValueError('wavelength must be an integer of at least 1.')
 
     if not isinstance(trace_type, str) or trace_type not in _RAY_TRACE_TYPES:
@@ -58,7 +62,9 @@ def _raise_analysis_message(message, action: str) -> None:
 
 
 def _analysis_text(results) -> str:
-    handle = tempfile.NamedTemporaryFile(prefix='zaymcp-ray-', suffix='.txt', delete=False)  # noqa: SIM115
+    handle = tempfile.NamedTemporaryFile(  # noqa: SIM115
+        prefix='zaymcp-ray-', suffix='.txt', delete=False
+    )
     handle.close()
 
     try:
@@ -112,7 +118,7 @@ def _ray_trace_table(page: str) -> tuple[list[str], list[dict[str, object]], str
     surfaces = []
     message = ''
 
-    for line in lines[header_index + 1:]:
+    for line in lines[header_index + 1 :]:
         if not line.strip():
             continue
 
@@ -127,10 +133,12 @@ def _ray_trace_table(page: str) -> tuple[list[str], list[dict[str, object]], str
         while len(values) < len(columns):
             values.append(None)
 
-        surfaces.append({
-            'surface': parts[0],
-            'values': values,
-        })
+        surfaces.append(
+            {
+                'surface': parts[0],
+                'values': values,
+            }
+        )
 
     return columns, surfaces, message
 
@@ -143,7 +151,9 @@ def _close_analysis(analysis) -> None:
         return
 
 
-def _collect_ray_trace(analysis, settings, request: dict[str, object]) -> dict[str, object]:
+def _collect_ray_trace(
+    analysis, settings, request: dict[str, object]
+) -> dict[str, object]:
     import ZOSAPI
 
     # UseGlobal makes Hx and Hy the field coordinates typed in the Single Ray Trace settings.
@@ -152,8 +162,13 @@ def _collect_ray_trace(analysis, settings, request: dict[str, object]) -> dict[s
     settings.Hy = request['hy']
     settings.Px = request['px']
     settings.Py = request['py']
-    settings.Type = getattr(ZOSAPI.Analysis.Settings.Aberrations.RayTraceType, request['type'])
-    _raise_analysis_message(settings.Wavelength.SetWavelengthNumber(request['wavelength']), 'Single Ray Trace')
+    settings.Type = getattr(
+        ZOSAPI.Analysis.Settings.Aberrations.RayTraceType, request['type']
+    )
+    _raise_analysis_message(
+        settings.Wavelength.SetWavelengthNumber(request['wavelength']),
+        'Single Ray Trace',
+    )
     _raise_analysis_message(analysis.ApplyAndWaitForCompletion(), 'Single Ray Trace')
     columns, surfaces, message = _ray_trace_table(_analysis_text(analysis.GetResults()))
 
@@ -170,18 +185,24 @@ def _collect_ray_trace(analysis, settings, request: dict[str, object]) -> dict[s
     }
 
 
-def _single_ray_trace(system, wavelength, hx, hy, px, py, trace_type: str) -> dict[str, object]:
+def _single_ray_trace(
+    system, wavelength, hx, hy, px, py, trace_type: str
+) -> dict[str, object]:
     request = _ray_trace_request(wavelength, hx, hy, px, py, trace_type)
 
     import ZOSAPI
 
-    analysis = system.Analyses.New_Analysis_SettingsFirst(ZOSAPI.Analysis.AnalysisIDM.RayTrace)
+    analysis = system.Analyses.New_Analysis_SettingsFirst(
+        ZOSAPI.Analysis.AnalysisIDM.RayTrace
+    )
 
     if analysis is None:
         raise ValueError('Single Ray Trace could not be opened.')
 
     try:
-        settings = ZOSAPI.Analysis.Settings.Aberrations.IAS_RayTrace(analysis.GetSettings())
+        settings = ZOSAPI.Analysis.Settings.Aberrations.IAS_RayTrace(
+            analysis.GetSettings()
+        )
 
         return _collect_ray_trace(analysis, settings, request)
     finally:

@@ -104,9 +104,7 @@ _SOLVE_FIELDS: dict[str, tuple[_SolveField, ...]] = {
         _SolveField('offset', 'Offset', 'float', 'SupportsOffset'),
         _SolveField('column', 'Column', 'column', required=False),
     ),
-    'FNumber': (
-        _SolveField('f_number', 'FNumber', 'float'),
-    ),
+    'FNumber': (_SolveField('f_number', 'FNumber', 'float'),),
     'Position': (
         _SolveField('from_surface', 'FromSurface', 'int'),
         _SolveField('length', 'Length', 'float'),
@@ -117,9 +115,7 @@ _SOLVE_FIELDS: dict[str, tuple[_SolveField, ...]] = {
         _SolveField('scale', 'ScaleFactor', 'float', 'SupportsScale'),
         _SolveField('offset', 'Offset', 'float', 'SupportsOffset'),
     ),
-    'ThermalPickup': (
-        _SolveField('configuration', 'Configuration', 'int'),
-    ),
+    'ThermalPickup': (_SolveField('configuration', 'Configuration', 'int'),),
 }
 
 
@@ -278,7 +274,11 @@ def _fill_solve(data, request: dict[str, object]) -> None:
         setattr(body, field.source, request[field.name])
 
     for field in _SOLVE_FIELDS[kind]:
-        if field.capability and field.name not in request and bool(getattr(body, field.capability)):
+        if (
+            field.capability
+            and field.name not in request
+            and bool(getattr(body, field.capability))
+        ):
             raise ValueError(f'{field.name} is required for {kind}.')
 
 

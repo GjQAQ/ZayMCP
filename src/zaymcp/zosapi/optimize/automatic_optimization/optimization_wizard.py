@@ -9,6 +9,7 @@ __all__ = [
     'SETTING_NAMES',
 ]
 
+
 @dataclasses.dataclass(frozen=True)
 class _WizardSetting:
     """One Optimization Wizard control."""
@@ -29,13 +30,30 @@ class _WizardSetting:
 
 #: Optimization Wizard controls, in dialog order.
 _WIZARD_SETTINGS: tuple[_WizardSetting, ...] = (
-    _WizardSetting('criterion', 'choice', 'Criterion', 'CriterionTypes', ('Wavefront', 'Contrast', 'Spot', 'Angular')),
+    _WizardSetting(
+        'criterion',
+        'choice',
+        'Criterion',
+        'CriterionTypes',
+        ('Wavefront', 'Contrast', 'Spot', 'Angular'),
+    ),
     _WizardSetting('type', 'choice', 'Type', 'OptimizationTypes', ('RMS', 'PTV')),
-    _WizardSetting('reference', 'choice', 'Reference', 'ReferenceTypes', ('Centroid', 'ChiefRay', 'Unreferenced')),
+    _WizardSetting(
+        'reference',
+        'choice',
+        'Reference',
+        'ReferenceTypes',
+        ('Centroid', 'ChiefRay', 'Unreferenced'),
+    ),
     _WizardSetting('spatial_frequency', 'float', 'SpatialFrequency'),
     _WizardSetting('xs_weight', 'float', 'XSWeight'),
     _WizardSetting('yt_weight', 'float', 'YTWeight'),
-    _WizardSetting('pupil_integration', 'pupil', '', choices=('GaussianQuadrature', 'RectangularArray')),
+    _WizardSetting(
+        'pupil_integration',
+        'pupil',
+        '',
+        choices=('GaussianQuadrature', 'RectangularArray'),
+    ),
     _WizardSetting('rings', 'int', 'Rings', minimum=1),
     _WizardSetting('arms', 'arms', 'Arms', choices=('6', '8', '10', '12')),
     _WizardSetting('obscuration', 'float', 'Obscuration'),
@@ -58,14 +76,22 @@ _WIZARD_SETTINGS: tuple[_WizardSetting, ...] = (
     _WizardSetting('assume_axial_symmetry', 'bool', 'AssumeAxialSymmetry'),
     _WizardSetting('ignore_lateral_color', 'bool', 'IgnoreLateralColor'),
     _WizardSetting('add_favorite_operands', 'bool', 'AddFavoriteOperands'),
-    _WizardSetting('optimize_for_best_nominal_performance', 'bool', 'OptimizeForBestNominalPerformance'),
-    _WizardSetting('optimize_for_manufacturing_yield', 'bool', 'OptimizeForManufacturingYield'),
+    _WizardSetting(
+        'optimize_for_best_nominal_performance',
+        'bool',
+        'OptimizeForBestNominalPerformance',
+    ),
+    _WizardSetting(
+        'optimize_for_manufacturing_yield', 'bool', 'OptimizeForManufacturingYield'
+    ),
     _WizardSetting('manufacturing_yield_weight', 'float', 'ManufacturingYieldWeight'),
     _WizardSetting('use_maximum_distortion', 'bool', 'UseMaximumDistortion'),
     _WizardSetting('maximum_distortion', 'float', 'MaxDistortionPct'),
 )
 
-_WIZARD_BY_NAME: dict[str, _WizardSetting] = {item.name: item for item in _WIZARD_SETTINGS}
+_WIZARD_BY_NAME: dict[str, _WizardSetting] = {
+    item.name: item for item in _WIZARD_SETTINGS
+}
 
 # A thickness or a row number turns on the checkbox that makes it take effect.
 _WIZARD_IMPLIED: tuple[tuple[tuple[str, ...], str, object], ...] = (
@@ -192,7 +218,9 @@ def _wizard_arms(wizard) -> int:
     if number.isdigit():
         return int(number)
 
-    raise ValueError(f'The Optimization Wizard returned an unknown arms value {name!r}.')
+    raise ValueError(
+        f'The Optimization Wizard returned an unknown arms value {name!r}.'
+    )
 
 
 def _wizard_settings(wizard) -> dict[str, object]:
@@ -223,7 +251,9 @@ def _wizard_settings(wizard) -> dict[str, object]:
     return settings
 
 
-def _apply_optimization_wizard(editor, values: dict[str, object] | None) -> dict[str, object]:
+def _apply_optimization_wizard(
+    editor, values: dict[str, object] | None
+) -> dict[str, object]:
     assignments = _wizard_assignments(values)
 
     # A failed wizard leaves the Interactive Extension session open, so this raises ValueError.
@@ -244,7 +274,9 @@ def _apply_optimization_wizard(editor, values: dict[str, object] | None) -> dict
     except ValueError:
         raise
     except Exception as exc:
-        raise ValueError(f'The Optimization Wizard could not be applied. {exc}') from exc
+        raise ValueError(
+            f'The Optimization Wizard could not be applied. {exc}'
+        ) from exc
 
     return {
         'settings': settings,

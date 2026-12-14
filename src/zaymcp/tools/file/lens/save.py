@@ -1,6 +1,5 @@
 """Save the open lens and return its identity."""
 
-
 import mcp.server.mcpserver
 
 import zaymcp.server as mcp_server
@@ -9,6 +8,7 @@ __all__ = [
     'get_lens_metadata',
     'save_lens',
 ]
+
 
 @mcp_server.server.tool(
     description='Return the identity of the lens, including whether it has unsaved changes.',

@@ -16,6 +16,7 @@ __all__ = [
     'MultiConfiguration',
 ]
 
+
 class MultiConfiguration:
     """
     Multi-Configuration Editor operands and configuration columns.
@@ -46,7 +47,9 @@ class MultiConfiguration:
 
         return {
             'current': int(editor.CurrentConfiguration),
-            'configurations': [{'number': number} for number in _configuration_numbers(editor)],
+            'configurations': [
+                {'number': number} for number in _configuration_numbers(editor)
+            ],
             'operands': operands,
         }
 
@@ -77,7 +80,9 @@ class MultiConfiguration:
             return
 
         if section == 'configuration':
-            self._edit_configuration(editor, action, number, {} if values is None else values)
+            self._edit_configuration(
+                editor, action, number, {} if values is None else values
+            )
 
             return
 
@@ -99,10 +104,12 @@ class MultiConfiguration:
             if not bool(getattr(row, name + 'Enabled')):
                 continue
 
-            parameters.append({
-                'column': name,
-                'value': int(getattr(row, name)),
-            })
+            parameters.append(
+                {
+                    'column': name,
+                    'value': int(getattr(row, name)),
+                }
+            )
 
         return parameters
 
@@ -111,15 +118,19 @@ class MultiConfiguration:
 
         for number in _configuration_numbers(editor):
             cell = row.GetOperandCell(number)
-            cells.append({
-                'configuration': number,
-                'value': _cell_value(cell),
-                'solve': _read_solve(cell),
-            })
+            cells.append(
+                {
+                    'configuration': number,
+                    'value': _cell_value(cell),
+                    'solve': _read_solve(cell),
+                }
+            )
 
         return cells
 
-    def _edit_operand(self, editor, action: str, number: int | None, values: dict[str, object]) -> None:
+    def _edit_operand(
+        self, editor, action: str, number: int | None, values: dict[str, object]
+    ) -> None:
         if action == 'change':
             self._change_operand(editor, number, values)
 
@@ -136,11 +147,13 @@ class MultiConfiguration:
             return
 
         if action == 'make_current':
-            raise ValueError("make_current selects a configuration.")
+            raise ValueError('make_current selects a configuration.')
 
         raise ValueError("action must be 'change', 'add', 'remove', or 'make_current'.")
 
-    def _change_operand(self, editor, number: int | None, values: dict[str, object]) -> None:
+    def _change_operand(
+        self, editor, number: int | None, values: dict[str, object]
+    ) -> None:
         if not values:
             raise ValueError('values must contain the keys to change.')
 
@@ -148,7 +161,9 @@ class MultiConfiguration:
         index = self._operand_number(editor, number, inserting=False)
         self._apply(editor, editor.GetOperandAt(index), operand_type, parameters, cells)
 
-    def _add_operand(self, editor, number: int | None, values: dict[str, object]) -> None:
+    def _add_operand(
+        self, editor, number: int | None, values: dict[str, object]
+    ) -> None:
         operand_type, parameters, cells = self._prepare(values)
         index = self._operand_number(editor, number, inserting=True)
         total = int(editor.NumberOfOperands)
@@ -163,7 +178,9 @@ class MultiConfiguration:
 
         self._apply(editor, row, operand_type, parameters, cells)
 
-    def _remove_operand(self, editor, number: int | None, values: dict[str, object]) -> None:
+    def _remove_operand(
+        self, editor, number: int | None, values: dict[str, object]
+    ) -> None:
         if values:
             raise ValueError('remove does not accept values.')
 
@@ -172,9 +189,13 @@ class MultiConfiguration:
         if editor.RemoveOperandAt(index) is False:
             raise ValueError(f'Operand {index} could not be removed.')
 
-    def _edit_configuration(self, editor, action: str, number: int | None, values: dict[str, object]) -> None:
+    def _edit_configuration(
+        self, editor, action: str, number: int | None, values: dict[str, object]
+    ) -> None:
         if action == 'change':
-            raise ValueError('A configuration has no fields to change. Use make_current to select it.')
+            raise ValueError(
+                'A configuration has no fields to change. Use make_current to select it.'
+            )
 
         if action == 'add':
             self._add_configuration(editor, number, values)
@@ -193,17 +214,25 @@ class MultiConfiguration:
 
         raise ValueError("action must be 'change', 'add', 'remove', or 'make_current'.")
 
-    def _add_configuration(self, editor, number: int | None, values: dict[str, object]) -> None:
+    def _add_configuration(
+        self, editor, number: int | None, values: dict[str, object]
+    ) -> None:
         copy = self._copy_flag(values)
         index = self._configuration_number(editor, number, inserting=True)
         numbers = _configuration_numbers(editor)
         appended = not numbers or index == numbers[-1] + 1
-        added = editor.AddConfiguration(copy) if appended else editor.InsertConfiguration(index, copy)
+        added = (
+            editor.AddConfiguration(copy)
+            if appended
+            else editor.InsertConfiguration(index, copy)
+        )
 
         if added is False:
             raise ValueError(f'Configuration {index} could not be inserted.')
 
-    def _remove_configuration(self, editor, number: int | None, values: dict[str, object]) -> None:
+    def _remove_configuration(
+        self, editor, number: int | None, values: dict[str, object]
+    ) -> None:
         if values:
             raise ValueError('remove does not accept values.')
 
@@ -215,7 +244,9 @@ class MultiConfiguration:
         if editor.DeleteConfiguration(index) is False:
             raise ValueError(f'Configuration {index} could not be removed.')
 
-    def _make_current(self, editor, number: int | None, values: dict[str, object]) -> None:
+    def _make_current(
+        self, editor, number: int | None, values: dict[str, object]
+    ) -> None:
         if values:
             raise ValueError('make_current does not accept values.')
 
@@ -227,7 +258,11 @@ class MultiConfiguration:
     def _prepare(
         self,
         values: dict[str, object],
-    ) -> tuple[str | None, dict[str, int] | None, dict[int, tuple[object, dict[str, object] | None]] | None]:
+    ) -> tuple[
+        str | None,
+        dict[str, int] | None,
+        dict[int, tuple[object, dict[str, object] | None]] | None,
+    ]:
         if not isinstance(values, dict):
             raise TypeError('values must be the operand fields to change.')
 
@@ -254,7 +289,9 @@ class MultiConfiguration:
             if key in ('number', 'active'):
                 raise ValueError(f'{key} is read-only.')
 
-            raise ValueError(f'Unknown setting {key!r}. Expected one of: type, parameters, cells.')
+            raise ValueError(
+                f'Unknown setting {key!r}. Expected one of: type, parameters, cells.'
+            )
 
         return operand_type, parameters, cells
 
@@ -270,8 +307,12 @@ class MultiConfiguration:
         if operand_type is not None:
             self._change_type(row, operand_type)
 
-        converted_parameters = [] if parameters is None else self._converted_parameters(row, parameters)
-        converted_cells = [] if cells is None else self._converted_cells(editor, row, cells)
+        converted_parameters = (
+            [] if parameters is None else self._converted_parameters(row, parameters)
+        )
+        converted_cells = (
+            [] if cells is None else self._converted_cells(editor, row, cells)
+        )
 
         for name, value in converted_parameters:
             setattr(row, name, value)
@@ -286,7 +327,9 @@ class MultiConfiguration:
     def _change_type(self, row, name: str) -> None:
         import ZOSAPI
 
-        changed = row.ChangeType(getattr(ZOSAPI.Editors.MCE.MultiConfigOperandType, name))
+        changed = row.ChangeType(
+            getattr(ZOSAPI.Editors.MCE.MultiConfigOperandType, name)
+        )
 
         if changed is False:
             raise ValueError(f'Operand type {name} could not be applied.')
@@ -299,13 +342,17 @@ class MultiConfiguration:
 
         for key, item in value.items():
             if key not in _MCE_PARAMETERS:
-                raise ValueError(f'Unknown parameter column {key!r}. Expected Param1, Param2, or Param3.')
+                raise ValueError(
+                    f'Unknown parameter column {key!r}. Expected Param1, Param2, or Param3.'
+                )
 
             prepared[key] = _whole_number(key, item)
 
         return prepared
 
-    def _cell_values(self, value: object) -> dict[int, tuple[object, dict[str, object] | None]]:
+    def _cell_values(
+        self, value: object
+    ) -> dict[int, tuple[object, dict[str, object] | None]]:
         if not isinstance(value, dict) or not value:
             raise ValueError('cells must contain the configurations to change.')
 
@@ -317,7 +364,9 @@ class MultiConfiguration:
 
         return prepared
 
-    def _converted_parameters(self, row, parameters: dict[str, int]) -> list[tuple[str, int]]:
+    def _converted_parameters(
+        self, row, parameters: dict[str, int]
+    ) -> list[tuple[str, int]]:
         converted = []
 
         for name, value in parameters.items():
@@ -346,7 +395,11 @@ class MultiConfiguration:
             if value is not _UNSET and bool(cell.IsReadOnly):
                 raise ValueError(f'Configuration {number} is read-only.')
 
-            stored = _UNSET if value is _UNSET else _cell_for_write(cell, f'Configuration {number}', value)
+            stored = (
+                _UNSET
+                if value is _UNSET
+                else _cell_for_write(cell, f'Configuration {number}', value)
+            )
             converted.append((cell, stored, solve))
 
         return converted
@@ -432,7 +485,9 @@ def _configuration_key(value: object) -> int:
     if isinstance(value, str) and value.isdecimal():
         return int(value)
 
-    raise ValueError(f'Unknown configuration {value!r}. Expected a configuration number.')
+    raise ValueError(
+        f'Unknown configuration {value!r}. Expected a configuration number.'
+    )
 
 
 def _multi_config_type(value: object) -> str:

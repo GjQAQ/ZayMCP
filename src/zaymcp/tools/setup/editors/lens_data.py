@@ -16,6 +16,7 @@ _SolveValue = str | float | int | dict[str, str | float | int]
 _CellValue = str | float | int | dict[str, _SolveValue]
 _EditorValues = dict[str, str | float | bool | int | dict[str, _CellValue]]
 
+
 @mcp_server.server.tool(
     description=(
         'Return the Lens Data Editor surfaces, or one surface when `surface` is given. '
@@ -102,4 +103,6 @@ def set_lens_rows(
     :raises ValueError: The action, number, or values cannot be applied.
     """
 
-    return mcp_server.read(ctx, lambda session: session.set_lens_rows(action, number, values))
+    return mcp_server.read(
+        ctx, lambda session: session.set_lens_rows(action, number, values)
+    )

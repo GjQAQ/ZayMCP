@@ -10,6 +10,7 @@ __all__ = [
     'export_fft_psf',
 ]
 
+
 @mcp_server.server.tool(
     description=(
         'Export an FFT PSF to `.npz`, `.mat`, and/or `.png`. '

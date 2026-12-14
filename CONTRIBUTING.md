@@ -70,6 +70,17 @@ A column the row uses keeps its stored value. An infinite radius or thickness re
 
 ## Submitting a change
 
+### Lint and format
+
+Run ruff before you submit a change:
+
+```bash
+uv run ruff check .
+uv run ruff format .
+```
+
+The formatter uses single-quoted strings. Its configuration is in `pyproject.toml`.
+
 ### Commits
 
 Write commit messages with [Conventional Commits](https://www.conventionalcommits.org/).

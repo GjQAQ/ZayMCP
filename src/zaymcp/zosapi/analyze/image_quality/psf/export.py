@@ -123,7 +123,11 @@ def _wavelengths(value: object) -> list[int]:
 
 
 def _sampling(name: str, value: object) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value not in _SAMPLE_SIZES:
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, int)
+        or value not in _SAMPLE_SIZES
+    ):
         choices = ', '.join(str(size) for size in _SAMPLE_SIZES)
         raise ValueError(f'{name} must be one of: {choices}.')
 
@@ -315,7 +319,11 @@ def _write_png(
                 axis.set_ylim(y_min, y_max)
 
                 if field_index == 0:
-                    label = 'all' if wavelengths[wavelength_index] == 0 else str(wavelengths[wavelength_index])
+                    label = (
+                        'all'
+                        if wavelengths[wavelength_index] == 0
+                        else str(wavelengths[wavelength_index])
+                    )
                     axis.set_title(f'wavelength {label}', fontsize=10)
 
                 if wavelength_index == 0:

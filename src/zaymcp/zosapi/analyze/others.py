@@ -26,7 +26,9 @@ def _read_first_order(system) -> dict[str, float | str | None]:
     values: dict[str, float | str | None] = {}
 
     for name, kind, surf, wave in _FIRST_ORDER:
-        raw = editor.GetOperandValue(getattr(operand, kind), surf, wave, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+        raw = editor.GetOperandValue(
+            getattr(operand, kind), surf, wave, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0
+        )
         number = float(raw)
         values[name] = number if math.isfinite(number) else None
 

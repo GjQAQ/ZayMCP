@@ -64,7 +64,9 @@ def _export_huygens_psf(
 
     import ZOSAPI
 
-    analysis = system.Analyses.New_Analysis_SettingsFirst(ZOSAPI.Analysis.AnalysisIDM.HuygensPsf)
+    analysis = system.Analyses.New_Analysis_SettingsFirst(
+        ZOSAPI.Analysis.AnalysisIDM.HuygensPsf
+    )
 
     if analysis is None:
         raise ValueError('The Huygens PSF could not be opened.')
@@ -191,7 +193,12 @@ def _export_huygens_psf(
             )
 
         return {
-            'shape': [len(fields), len(wavelengths), int(data.shape[2]), int(data.shape[3])],
+            'shape': [
+                len(fields),
+                len(wavelengths),
+                int(data.shape[2]),
+                int(data.shape[3]),
+            ],
         }
     finally:
         _close_analysis(analysis)

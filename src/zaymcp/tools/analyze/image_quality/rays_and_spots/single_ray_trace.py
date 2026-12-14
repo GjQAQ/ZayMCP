@@ -10,6 +10,7 @@ __all__ = [
     'get_single_ray_trace',
 ]
 
+
 @mcp_server.server.tool(
     description=(
         'Return the Single Ray Trace table for one ray. '
@@ -25,7 +26,9 @@ def get_single_ray_trace(
     hy: float = 0,
     px: float = 0,
     py: float = 0,
-    trace_type: typing.Literal['DirectionCosines', 'TangentAngle', 'YmUmYcUc'] = 'DirectionCosines',
+    trace_type: typing.Literal[
+        'DirectionCosines', 'TangentAngle', 'YmUmYcUc'
+    ] = 'DirectionCosines',
 ) -> dict[str, object]:
     """
     Return the Single Ray Trace table for one ray in the open lens.
@@ -56,5 +59,7 @@ def get_single_ray_trace(
 
     return mcp_server.read(
         ctx,
-        lambda session: session.single_ray_trace(wavelength, hx, hy, px, py, trace_type),
+        lambda session: session.single_ray_trace(
+            wavelength, hx, hy, px, py, trace_type
+        ),
     )

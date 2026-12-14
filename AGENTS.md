@@ -8,7 +8,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) for setup, naming, docstrings, tool desc
 
 - `uv sync` — environment in `.venv` (Python 3.12+).
 - `uv run zaymcp` — serve; needs an OpticStudio window waiting on Interactive Extension.
-- `uv run ruff check .` — lint; no formatter is enforced.
+- `uv run ruff check .` — lint; `uv run ruff format .` — format (single quotes).
 - `uv run sphinx-build -W -b html docs/sphinx/source docs/sphinx/build/html` — docs; Windows only.
 - `uv run python script/clean_examples.py` — remove Zemax files an example wrote into `examples/`.
 

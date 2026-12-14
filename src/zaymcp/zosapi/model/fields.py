@@ -11,6 +11,7 @@ __all__ = [
     'text',
 ]
 
+
 def text(value: object) -> str:
     """
     Return a ZOS-API string, using an empty string when the value is missing.
@@ -21,7 +22,7 @@ def text(value: object) -> str:
     """
 
     if value is None:
-        return ""
+        return ''
 
     return str(value)
 
@@ -265,7 +266,11 @@ class Rows:
             raise ValueError(f'add requires {required}.')
 
         prepared = self._prepare(values)
-        extras = [(attribute, value) for attribute, value in prepared if attribute.name not in self.add_arguments]
+        extras = [
+            (attribute, value)
+            for attribute, value in prepared
+            if attribute.name not in self.add_arguments
+        ]
 
         # Arguments follow add_arguments, not the order of values.
         by_name = {attribute.name: value for attribute, value in prepared}
@@ -284,7 +289,9 @@ class Rows:
         for attribute, value in prepared:
             attribute._place(row, value)
 
-    def _select(self, data, action: str, number: int | None, values: dict[str, object]) -> None:
+    def _select(
+        self, data, action: str, number: int | None, values: dict[str, object]
+    ) -> None:
         if values:
             raise ValueError(f'{action} does not take values.')
 
@@ -315,8 +322,12 @@ class Rows:
             attribute = by_name.get(key)
 
             if attribute is None:
-                allowed = ', '.join(item.name for item in self.attributes if item.writable)
-                raise ValueError(f'Unknown setting {key!r}. Expected one of: {allowed}.')
+                allowed = ', '.join(
+                    item.name for item in self.attributes if item.writable
+                )
+                raise ValueError(
+                    f'Unknown setting {key!r}. Expected one of: {allowed}.'
+                )
 
             if not attribute.writable:
                 if key == 'primary' and self.primary is not None:
@@ -394,13 +405,19 @@ class Section:
 
         for key, value in values.items():
             if key in row_names:
-                raise ValueError(f'{key} is a list of rows and cannot be changed with set_system_settings.')
+                raise ValueError(
+                    f'{key} is a list of rows and cannot be changed with set_system_settings.'
+                )
 
             attribute = by_name.get(key)
 
             if attribute is None:
-                allowed = ', '.join(item.name for item in self.attributes if item.writable)
-                raise ValueError(f'Unknown setting {key!r}. Expected one of: {allowed}.')
+                allowed = ', '.join(
+                    item.name for item in self.attributes if item.writable
+                )
+                raise ValueError(
+                    f'Unknown setting {key!r}. Expected one of: {allowed}.'
+                )
 
             if not attribute.writable:
                 raise ValueError(f'{key} is read-only.')
@@ -447,7 +464,9 @@ class Listing:
         :raises ValueError: This group is a list of rows.
         """
 
-        raise ValueError('This setting group is a list of rows and cannot be changed with set_system_settings.')
+        raise ValueError(
+            'This setting group is a list of rows and cannot be changed with set_system_settings.'
+        )
 
 
 def _enum_member(enumeration: str, key: str, value: str):

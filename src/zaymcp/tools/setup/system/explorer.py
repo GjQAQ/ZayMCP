@@ -178,7 +178,9 @@ def set_system_settings(
     :raises ValueError: ``section`` is unknown, ``values`` is empty, or a key cannot be changed.
     """
 
-    return mcp_server.read(ctx, lambda session: session.set_system_data(section, values))
+    return mcp_server.read(
+        ctx, lambda session: session.set_system_data(section, values)
+    )
 
 
 @mcp_server.server.tool(
@@ -238,4 +240,9 @@ def set_system_rows(
     :raises ValueError: ``section`` has no row list, or the action, number, or values cannot be applied.
     """
 
-    return _row_list(mcp_server.read(ctx, lambda session: session.set_system_rows(section, action, number, values)))
+    return _row_list(
+        mcp_server.read(
+            ctx,
+            lambda session: session.set_system_rows(section, action, number, values),
+        )
+    )

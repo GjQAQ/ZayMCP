@@ -16,6 +16,7 @@ _SolveValue = str | float | int | dict[str, str | float | int]
 _CellValue = str | float | int | dict[str, _SolveValue]
 _EditorValues = dict[str, str | float | bool | int | dict[str, _CellValue]]
 
+
 @mcp_server.server.tool(
     description='Return the Multi-Configuration Editor, or one operand when `operand` is given.',
 )
@@ -84,5 +85,7 @@ def set_multi_configuration_rows(
 
     return mcp_server.read(
         ctx,
-        lambda session: session.set_multi_configuration_rows(section, action, number, values),
+        lambda session: session.set_multi_configuration_rows(
+            section, action, number, values
+        ),
     )

@@ -242,7 +242,10 @@ class LensData:
         surface_type, parameters, solves, columns = self._prepare(values)
         index = self._surface_number(editor, number, inserting=True)
         # InsertNewSurfaceAt copies the surface that moves down, including the image radius of curvature.
-        kept = [self._capture(editor.GetSurfaceAt(i)) for i in range(int(editor.NumberOfSurfaces))]
+        kept = [
+            self._capture(editor.GetSurfaceAt(i))
+            for i in range(int(editor.NumberOfSurfaces))
+        ]
         row = editor.InsertNewSurfaceAt(index)
 
         if row is None:
@@ -320,7 +323,9 @@ class LensData:
         if str(row.Type) != captured['type']:
             self._change_type(row, str(captured['type']))
 
-        self._apply(row, None, captured['parameters'], captured['solves'], captured['columns'])
+        self._apply(
+            row, None, captured['parameters'], captured['solves'], captured['columns']
+        )
 
     def _blank(self, row) -> None:
         # The inserted surface is a new Standard surface. Its radius is infinite and its thickness is zero.
@@ -386,7 +391,9 @@ class LensData:
 
                 if attribute is None:
                     allowed = self._writable_names()
-                    raise ValueError(f'Unknown setting {key!r}. Expected one of: {allowed}.')
+                    raise ValueError(
+                        f'Unknown setting {key!r}. Expected one of: {allowed}.'
+                    )
 
                 prepared.append((attribute, _surface_length(key, value)))
 
@@ -411,7 +418,9 @@ class LensData:
 
             if attribute is None:
                 allowed = self._writable_names()
-                raise ValueError(f'Unknown setting {key!r}. Expected one of: {allowed}.')
+                raise ValueError(
+                    f'Unknown setting {key!r}. Expected one of: {allowed}.'
+                )
 
             if not attribute.writable:
                 raise ValueError(f'{key} is read-only.')
@@ -420,7 +429,9 @@ class LensData:
 
         return surface_type, parameters, solves, prepared
 
-    def _parameter_values(self, value: object) -> dict[str, tuple[object, dict[str, object] | None]]:
+    def _parameter_values(
+        self, value: object
+    ) -> dict[str, tuple[object, dict[str, object] | None]]:
         if not isinstance(value, dict):
             raise TypeError('parameters must be a dictionary of column names.')
 
@@ -432,14 +443,20 @@ class LensData:
 
         for key, item in value.items():
             if key not in columns:
-                raise ValueError(f'Unknown parameter column {key!r}. Expected a name such as Par1.')
+                raise ValueError(
+                    f'Unknown parameter column {key!r}. Expected a name such as Par1.'
+                )
 
             prepared[key] = _cell_write(key, item)
 
         return prepared
 
     def _writable_names(self) -> str:
-        names = [item.name for item in self.attributes if item.name == 'type' or item.writable]
+        names = [
+            item.name
+            for item in self.attributes
+            if item.name == 'type' or item.writable
+        ]
 
         names.append('parameters')
         names.extend(f'{name}_solve' for name in _LENS_SOLVE_COLUMNS)
@@ -455,14 +472,18 @@ class LensData:
         columns: list[tuple[Attribute, object]],
     ) -> None:
         # The image surface has no following surface, and OpticStudio ignores a thickness written there.
-        if any(attribute.name == 'thickness' for attribute, _value in columns) and bool(row.IsImage):
+        if any(attribute.name == 'thickness' for attribute, _value in columns) and bool(
+            row.IsImage
+        ):
             raise ValueError('The image surface has no thickness.')
 
         # The surface type selects which parameter columns exist, so it changes before those columns are checked.
         if surface_type is not None:
             self._change_type(row, surface_type)
 
-        converted = [] if parameters is None else self._converted_parameters(row, parameters)
+        converted = (
+            [] if parameters is None else self._converted_parameters(row, parameters)
+        )
         tce_columns = []
         other_columns = []
 
@@ -501,7 +522,9 @@ class LensData:
 
         if changed is False:
             if bool(settings.RequiresFile):
-                raise ValueError(f'Surface type {name} could not be applied. It requires a file.')
+                raise ValueError(
+                    f'Surface type {name} could not be applied. It requires a file.'
+                )
 
             raise ValueError(f'Surface type {name} could not be applied.')
 
@@ -518,7 +541,9 @@ class LensData:
 
             if cell is None:
                 choices = ', '.join(active) if active else 'none'
-                raise ValueError(f'{key} is not used by this surface type. Expected one of: {choices}.')
+                raise ValueError(
+                    f'{key} is not used by this surface type. Expected one of: {choices}.'
+                )
 
             if value is not _UNSET and bool(cell.IsReadOnly):
                 raise ValueError(f'{key} is read-only.')
@@ -546,7 +571,9 @@ class LensData:
             ordered[key] = value
 
             if key in _LENS_SOLVE_COLUMNS:
-                ordered[f'{key}_solve'] = _read_solve(getattr(row, _LENS_SOLVE_COLUMNS[key]))
+                ordered[f'{key}_solve'] = _read_solve(
+                    getattr(row, _LENS_SOLVE_COLUMNS[key])
+                )
 
             if key == 'type':
                 ordered['parameters'] = parameters
@@ -557,12 +584,14 @@ class LensData:
         parameters = []
 
         for name, cell in _active_cells(row).items():
-            parameters.append({
-                'column': name,
-                'header': text(cell.Header),
-                'value': _cell_value(cell),
-                'solve': _read_solve(cell),
-            })
+            parameters.append(
+                {
+                    'column': name,
+                    'header': text(cell.Header),
+                    'value': _cell_value(cell),
+                    'solve': _read_solve(cell),
+                }
+            )
 
         return parameters
 
