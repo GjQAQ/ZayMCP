@@ -13,6 +13,8 @@ import queue
 import threading
 import winreg
 
+from zaymcp.zosapi.analyze.image_quality.mtf.fft_mtf import _export_fft_mtf
+from zaymcp.zosapi.analyze.image_quality.mtf.huygens_mtf import _export_huygens_mtf
 from zaymcp.zosapi.analyze.image_quality.psf.fft_psf import _export_fft_psf
 from zaymcp.zosapi.analyze.image_quality.psf.huygens_psf import _export_huygens_psf
 from zaymcp.zosapi.analyze.image_quality.rays_and_spots.single_ray_trace import (
@@ -527,6 +529,97 @@ class OpticStudioSession:
                 normalize,
                 use_polarization,
                 surface,
+            )
+        )
+
+    def export_fft_mtf(
+        self,
+        paths: list[str],
+        field: int | list[int] = 1,
+        wavelength: int | list[int] = 1,
+        sampling: int = 64,
+        maximum_frequency: float | None = None,
+        show_diffraction_limit: bool = False,
+        mtf_type: str = 'Modulation',
+        use_polarization: bool = False,
+        surface: int | None = None,
+    ) -> dict[str, object]:
+        """
+        Export an FFT MTF for one or more fields and wavelengths.
+
+        ``field`` and ``wavelength`` are 1-based. A list saves every combination, in the order given. The data shape is ``(len(field), len(wavelength), frequency, series)``. ``.npz`` and ``.mat`` store the data, frequencies, series labels, and settings. ``frequencies`` has shape ``(len(field), len(wavelength), frequency)``. ``series_labels`` names the columns of ``data``. ``.png`` draws one subplot per combination, with fields as rows and wavelengths as columns.
+
+        :param list[str] paths: Full output paths. Each extension is ``.npz``, ``.mat``, or ``.png``. At least one path is required. An existing file is replaced.
+        :param int | list[int] field: 1-based field number, or a list of them.
+        :param int | list[int] wavelength: 1-based wavelength number, or a list of them.
+        :param int sampling: Pupil sampling grid size.
+        :param float | None maximum_frequency: Positive maximum frequency in MTF units. ``None`` leaves the analysis default, which is automatic.
+        :param bool show_diffraction_limit: Include the diffraction-limit curves.
+        :param str mtf_type: ``Modulation``, ``Real``, ``Imaginary``, ``Phase``, or ``SquareWave``.
+        :param bool use_polarization: Include polarization in the calculation.
+        :param int | None surface: Surface number, or ``None`` for the image surface.
+        :returns: The data shape and the series labels.
+        :rtype: dict[str, object]
+        :raises ValueError: A path, field, wavelength, sampling, frequency, surface, or setting cannot be used, or the analysis fails.
+        :raises OpticStudioError: The session is already closed, or OpticStudio cannot answer.
+        """
+
+        return self.call(
+            lambda: _export_fft_mtf(
+                self._system,
+                paths,
+                field,
+                wavelength,
+                sampling,
+                maximum_frequency,
+                show_diffraction_limit,
+                mtf_type,
+                use_polarization,
+                surface,
+            )
+        )
+
+    def export_huygens_mtf(
+        self,
+        paths: list[str],
+        field: int | list[int] = 1,
+        wavelength: int | list[int] = 1,
+        pupil_sampling: int = 64,
+        image_sampling: int = 256,
+        image_delta: float | None = None,
+        maximum_frequency: float | None = None,
+        use_polarization: bool = False,
+    ) -> dict[str, object]:
+        """
+        Export a Huygens MTF for one or more fields and wavelengths.
+
+        ``field`` and ``wavelength`` are 1-based. A list saves every combination, in the order given. The data shape is ``(len(field), len(wavelength), frequency, series)``. ``.npz`` and ``.mat`` store the data, frequencies, series labels, and settings. ``frequencies`` has shape ``(len(field), len(wavelength), frequency)``. ``series_labels`` names the columns of ``data``. ``.png`` draws one subplot per combination, with fields as rows and wavelengths as columns.
+
+        :param list[str] paths: Full output paths. Each extension is ``.npz``, ``.mat``, or ``.png``. At least one path is required. An existing file is replaced.
+        :param int | list[int] field: 1-based field number, or a list of them.
+        :param int | list[int] wavelength: 1-based wavelength number, or a list of them.
+        :param int pupil_sampling: Pupil sampling grid size.
+        :param int image_sampling: Image sampling grid size.
+        :param float | None image_delta: Image sampling spacing in micrometers. ``None`` leaves the analysis default; ``0`` also selects the default spacing.
+        :param float | None maximum_frequency: Positive maximum frequency in MTF units. ``None`` leaves the analysis default, which is automatic.
+        :param bool use_polarization: Include polarization in the calculation.
+        :returns: The data shape and the series labels.
+        :rtype: dict[str, object]
+        :raises ValueError: A path, field, wavelength, sampling, image spacing, frequency, or setting cannot be used, or the analysis fails.
+        :raises OpticStudioError: The session is already closed, or OpticStudio cannot answer.
+        """
+
+        return self.call(
+            lambda: _export_huygens_mtf(
+                self._system,
+                paths,
+                field,
+                wavelength,
+                pupil_sampling,
+                image_sampling,
+                image_delta,
+                maximum_frequency,
+                use_polarization,
             )
         )
 

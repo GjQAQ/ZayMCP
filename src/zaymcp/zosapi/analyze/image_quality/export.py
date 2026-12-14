@@ -156,6 +156,36 @@ def _boolean(name: str, value: object) -> bool:
     return value
 
 
+def _maximum_frequency(value: object) -> float | None:
+    if value is None:
+        return None
+
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise TypeError('maximum_frequency must be a number.')
+
+    number = float(value)
+
+    if not math.isfinite(number) or number <= 0:
+        raise ValueError('maximum_frequency must be a positive number.')
+
+    return number
+
+
+def _nonnegative_float(name: str, value: object) -> float | None:
+    if value is None:
+        return None
+
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise TypeError(f'{name} must be a number.')
+
+    number = float(value)
+
+    if not math.isfinite(number) or number < 0:
+        raise ValueError(f'{name} must be a non-negative number.')
+
+    return number
+
+
 def _surface(value: object) -> int | None:
     if value is None:
         return None
@@ -193,51 +223,17 @@ def _grid_coordinates(grid, nx: int, ny: int) -> tuple[numpy.ndarray, numpy.ndar
     return x, y
 
 
-def _write_npz(
-    filename: str,
-    data: numpy.ndarray,
-    fields: list[int],
-    wavelengths: list[int],
-    x: numpy.ndarray,
-    y: numpy.ndarray,
-    settings: dict[str, object],
-) -> None:
-    arrays = {
-        'data': data,
-        'fields': numpy.asarray(fields, dtype=numpy.int64),
-        'wavelengths': numpy.asarray(wavelengths, dtype=numpy.int64),
-        'x': x,
-        'y': y,
-        **settings,
-    }
-
+def _write_npz(filename: str, arrays: dict[str, object]) -> None:
     numpy.savez_compressed(filename, **arrays)
 
 
-def _write_mat(
-    filename: str,
-    data: numpy.ndarray,
-    fields: list[int],
-    wavelengths: list[int],
-    x: numpy.ndarray,
-    y: numpy.ndarray,
-    settings: dict[str, object],
-) -> None:
+def _write_mat(filename: str, arrays: dict[str, object]) -> None:
     try:
         import scipy.io
     except ImportError as exc:
         raise ValueError('Writing .mat requires scipy.') from exc
 
-    values = {
-        'data': data,
-        'fields': numpy.asarray(fields, dtype=numpy.int64),
-        'wavelengths': numpy.asarray(wavelengths, dtype=numpy.int64),
-        'x': x,
-        'y': y,
-        **settings,
-    }
-
-    scipy.io.savemat(filename, values)
+    scipy.io.savemat(filename, arrays)
 
 
 def _write_png(
@@ -360,13 +356,22 @@ def _write_file(
     cmap: str = 'inferno',
     symmetric: bool = False,
 ) -> None:
+    arrays = {
+        'data': data,
+        'fields': numpy.asarray(fields, dtype=numpy.int64),
+        'wavelengths': numpy.asarray(wavelengths, dtype=numpy.int64),
+        'x': x,
+        'y': y,
+        **settings,
+    }
+
     if file_format == 'npz':
-        _write_npz(filename, data, fields, wavelengths, x, y, settings)
+        _write_npz(filename, arrays)
 
         return
 
     if file_format == 'mat':
-        _write_mat(filename, data, fields, wavelengths, x, y, settings)
+        _write_mat(filename, arrays)
 
         return
 
@@ -382,6 +387,131 @@ def _write_file(
         value_label=value_label,
         cmap=cmap,
         symmetric=symmetric,
+    )
+
+
+def _write_series_png(
+    filename: str,
+    data: numpy.ndarray,
+    fields: list[int],
+    wavelengths: list[int],
+    frequencies: numpy.ndarray,
+    series_labels: list[str],
+    *,
+    x_label: str,
+    y_label: str,
+) -> None:
+    try:
+        import matplotlib
+
+        matplotlib.use('Agg')
+        import matplotlib.pyplot as plt
+    except ImportError as exc:
+        raise ValueError('Writing .png requires matplotlib.') from exc
+
+    n_field = len(fields)
+    n_wl = len(wavelengths)
+    n_series = len(series_labels)
+    x_max = float(numpy.max(frequencies))
+    figure, axes = plt.subplots(
+        n_field,
+        n_wl,
+        figsize=(4.0 * n_wl, 3.0 * n_field),
+        squeeze=False,
+        layout='constrained',
+    )
+
+    try:
+        for field_index in range(n_field):
+            for wavelength_index in range(n_wl):
+                axis = axes[field_index, wavelength_index]
+                frequency = frequencies[field_index, wavelength_index]
+
+                for series_index in range(n_series):
+                    axis.plot(
+                        frequency,
+                        data[field_index, wavelength_index, :, series_index],
+                        label=series_labels[series_index],
+                    )
+
+                axis.set_xlim(0, x_max)
+
+                if field_index == 0:
+                    label = (
+                        'all'
+                        if wavelengths[wavelength_index] == 0
+                        else str(wavelengths[wavelength_index])
+                    )
+                    axis.set_title(f'wavelength {label}', fontsize=10)
+
+                if wavelength_index == 0:
+                    axis.set_ylabel(
+                        f'field {fields[field_index]}\n{y_label}', fontsize=9
+                    )
+
+                if field_index == n_field - 1:
+                    axis.set_xlabel(x_label, fontsize=9)
+
+                if field_index != n_field - 1:
+                    axis.set_xticks([])
+
+                if wavelength_index != 0:
+                    axis.set_yticks([])
+
+                axis.tick_params(labelsize=8)
+
+                if field_index == 0 and wavelength_index == 0 and n_series > 1:
+                    axis.legend(fontsize=8)
+
+        figure.savefig(filename, dpi=150)
+    finally:
+        plt.close(figure)
+
+
+def _write_series_file(
+    filename: str,
+    file_format: str,
+    data: numpy.ndarray,
+    fields: list[int],
+    wavelengths: list[int],
+    frequencies: numpy.ndarray,
+    series_labels: list[str],
+    settings: dict[str, object],
+    *,
+    x_label: str,
+    y_label: str,
+) -> None:
+    arrays = {
+        'data': data,
+        'fields': numpy.asarray(fields, dtype=numpy.int64),
+        'wavelengths': numpy.asarray(wavelengths, dtype=numpy.int64),
+        'frequencies': frequencies,
+        'series_labels': numpy.asarray(series_labels, dtype=str),
+        'x_label': numpy.str_(x_label),
+        'y_label': numpy.str_(y_label),
+        **settings,
+    }
+
+    if file_format == 'npz':
+        _write_npz(filename, arrays)
+
+        return
+
+    if file_format == 'mat':
+        arrays['series_labels'] = numpy.asarray(series_labels, dtype=object)
+        _write_mat(filename, arrays)
+
+        return
+
+    _write_series_png(
+        filename,
+        data,
+        fields,
+        wavelengths,
+        frequencies,
+        series_labels,
+        x_label=x_label,
+        y_label=y_label,
     )
 
 
