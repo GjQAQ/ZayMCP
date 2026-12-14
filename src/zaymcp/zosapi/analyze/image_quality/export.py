@@ -1,4 +1,4 @@
-"""Shared PSF export helpers."""
+"""Shared image-quality export helpers."""
 
 import math
 import os
@@ -7,7 +7,7 @@ import numpy
 
 from zaymcp.zosapi.model.fields import text
 
-#: Sample grid sizes accepted by the PSF analyses.
+#: Sample grid sizes accepted by the image-quality analyses.
 _SAMPLE_SIZES: tuple[int, ...] = (
     32,
     64,
@@ -156,6 +156,16 @@ def _boolean(name: str, value: object) -> bool:
     return value
 
 
+def _surface(value: object) -> int | None:
+    if value is None:
+        return None
+
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        raise ValueError('surface must be an integer of at least 0, or None.')
+
+    return value
+
+
 def _grid_values(grid, nx: int, ny: int, action: str) -> numpy.ndarray:
     # IAR_DataGrid.Values is in image order: rows are Y, columns are X.
     values = grid.Values
@@ -190,14 +200,7 @@ def _write_npz(
     wavelengths: list[int],
     x: numpy.ndarray,
     y: numpy.ndarray,
-    image_delta: numpy.ndarray,
-    psf_type: str,
-    normalize: bool,
-    use_polarization: bool,
-    pupil_sampling: int,
-    image_sampling: int,
-    *,
-    use_centroid: bool | None = None,
+    settings: dict[str, object],
 ) -> None:
     arrays = {
         'data': data,
@@ -205,16 +208,8 @@ def _write_npz(
         'wavelengths': numpy.asarray(wavelengths, dtype=numpy.int64),
         'x': x,
         'y': y,
-        'image_delta': image_delta,
-        'psf_type': numpy.str_(psf_type),
-        'normalize': numpy.bool_(normalize),
-        'use_polarization': numpy.bool_(use_polarization),
-        'pupil_sampling': numpy.int64(pupil_sampling),
-        'image_sampling': numpy.int64(image_sampling),
+        **settings,
     }
-
-    if use_centroid is not None:
-        arrays['use_centroid'] = numpy.bool_(use_centroid)
 
     numpy.savez_compressed(filename, **arrays)
 
@@ -226,14 +221,7 @@ def _write_mat(
     wavelengths: list[int],
     x: numpy.ndarray,
     y: numpy.ndarray,
-    image_delta: numpy.ndarray,
-    psf_type: str,
-    normalize: bool,
-    use_polarization: bool,
-    pupil_sampling: int,
-    image_sampling: int,
-    *,
-    use_centroid: bool | None = None,
+    settings: dict[str, object],
 ) -> None:
     try:
         import scipy.io
@@ -246,16 +234,8 @@ def _write_mat(
         'wavelengths': numpy.asarray(wavelengths, dtype=numpy.int64),
         'x': x,
         'y': y,
-        'image_delta': image_delta,
-        'psf_type': psf_type,
-        'normalize': bool(normalize),
-        'use_polarization': bool(use_polarization),
-        'pupil_sampling': numpy.int64(pupil_sampling),
-        'image_sampling': numpy.int64(image_sampling),
+        **settings,
     }
-
-    if use_centroid is not None:
-        values['use_centroid'] = bool(use_centroid)
 
     scipy.io.savemat(filename, values)
 
@@ -267,7 +247,12 @@ def _write_png(
     wavelengths: list[int],
     x: numpy.ndarray,
     y: numpy.ndarray,
-    psf_type: str,
+    *,
+    x_label: str,
+    y_label: str,
+    value_label: str,
+    cmap: str,
+    symmetric: bool,
 ) -> None:
     try:
         import matplotlib
@@ -277,10 +262,16 @@ def _write_png(
     except ImportError as exc:
         raise ValueError('Writing .png requires matplotlib.') from exc
 
+    if symmetric:
+        limit = float(numpy.nanmax(numpy.abs(data)))
+        vmin = -limit
+        vmax = limit
+    else:
+        vmin = float(numpy.nanmin(data))
+        vmax = float(numpy.nanmax(data))
+
     n_field = len(fields)
     n_wl = len(wavelengths)
-    vmin = float(numpy.nanmin(data))
-    vmax = float(numpy.nanmax(data))
     x_min = float(numpy.min(x))
     x_max = float(numpy.max(x))
     y_min = float(numpy.min(y))
@@ -309,7 +300,7 @@ def _write_png(
                         float(grid_y[0]),
                         float(grid_y[-1]),
                     ],
-                    cmap='inferno',
+                    cmap=cmap,
                     vmin=vmin,
                     vmax=vmax,
                     aspect='equal',
@@ -327,10 +318,12 @@ def _write_png(
                     axis.set_title(f'wavelength {label}', fontsize=10)
 
                 if wavelength_index == 0:
-                    axis.set_ylabel(f'field {fields[field_index]}\ny (um)', fontsize=9)
+                    axis.set_ylabel(
+                        f'field {fields[field_index]}\n{y_label}', fontsize=9
+                    )
 
                 if field_index == n_field - 1:
-                    axis.set_xlabel('x (um)', fontsize=9)
+                    axis.set_xlabel(x_label, fontsize=9)
 
                 if field_index != n_field - 1:
                     axis.set_xticks([])
@@ -344,7 +337,7 @@ def _write_png(
             image,
             ax=axes.ravel().tolist(),
             shrink=0.9,
-            label=psf_type,
+            label=value_label,
         )
         figure.savefig(filename, dpi=150)
     finally:
@@ -359,54 +352,37 @@ def _write_file(
     wavelengths: list[int],
     x: numpy.ndarray,
     y: numpy.ndarray,
-    image_delta: numpy.ndarray,
-    psf_type: str,
-    normalize: bool,
-    use_polarization: bool,
-    pupil_sampling: int,
-    image_sampling: int,
+    settings: dict[str, object],
     *,
-    use_centroid: bool | None = None,
+    x_label: str = 'x',
+    y_label: str = 'y',
+    value_label: str = '',
+    cmap: str = 'inferno',
+    symmetric: bool = False,
 ) -> None:
     if file_format == 'npz':
-        _write_npz(
-            filename,
-            data,
-            fields,
-            wavelengths,
-            x,
-            y,
-            image_delta,
-            psf_type,
-            normalize,
-            use_polarization,
-            pupil_sampling,
-            image_sampling,
-            use_centroid=use_centroid,
-        )
+        _write_npz(filename, data, fields, wavelengths, x, y, settings)
 
         return
 
     if file_format == 'mat':
-        _write_mat(
-            filename,
-            data,
-            fields,
-            wavelengths,
-            x,
-            y,
-            image_delta,
-            psf_type,
-            normalize,
-            use_polarization,
-            pupil_sampling,
-            image_sampling,
-            use_centroid=use_centroid,
-        )
+        _write_mat(filename, data, fields, wavelengths, x, y, settings)
 
         return
 
-    _write_png(filename, data, fields, wavelengths, x, y, psf_type)
+    _write_png(
+        filename,
+        data,
+        fields,
+        wavelengths,
+        x,
+        y,
+        x_label=x_label,
+        y_label=y_label,
+        value_label=value_label,
+        cmap=cmap,
+        symmetric=symmetric,
+    )
 
 
 def _close_analysis(analysis) -> None:

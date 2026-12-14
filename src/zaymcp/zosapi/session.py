@@ -18,6 +18,9 @@ from zaymcp.zosapi.analyze.image_quality.psf.huygens_psf import _export_huygens_
 from zaymcp.zosapi.analyze.image_quality.rays_and_spots.single_ray_trace import (
     _single_ray_trace,
 )
+from zaymcp.zosapi.analyze.image_quality.wavefront.wavefront_map import (
+    _export_wavefront_map,
+)
 from zaymcp.zosapi.analyze.others import _read_first_order
 from zaymcp.zosapi.errors import OpticStudioError
 from zaymcp.zosapi.file.lens.new import _new_lens
@@ -524,6 +527,53 @@ class OpticStudioSession:
                 normalize,
                 use_polarization,
                 surface,
+            )
+        )
+
+    def export_wavefront_map(
+        self,
+        paths: list[str],
+        field: int | list[int] = 1,
+        wavelength: int | list[int] = 1,
+        sampling: int = 64,
+        surface: int | None = None,
+        remove_tilt: bool = False,
+        reference_to_primary: bool = False,
+        use_exit_pupil: bool = False,
+        polarization: str = 'None',
+    ) -> dict[str, object]:
+        """
+        Export a Wavefront Map for one or more fields and wavelengths.
+
+        ``field`` and ``wavelength`` are 1-based. A list saves every combination, in the order given. The data shape is ``(len(field), len(wavelength), Ny, Nx)``. Values are in waves. ``.npz`` and ``.mat`` store the data, coordinates, labels, and settings. ``x`` and ``y`` have shape ``(len(field), len(wavelength), Nx)`` and ``(len(field), len(wavelength), Ny)``. ``x_label``, ``y_label``, and ``value_label`` label the pupil axes and the values. ``.png`` draws one subplot per combination, with fields as rows and wavelengths as columns.
+
+        :param list[str] paths: Full output paths. Each extension is ``.npz``, ``.mat``, or ``.png``. At least one path is required. An existing file is replaced.
+        :param int | list[int] field: 1-based field number, or a list of them.
+        :param int | list[int] wavelength: 1-based wavelength number, or a list of them.
+        :param int sampling: Pupil sampling grid size.
+        :param int | None surface: Surface number, or ``None`` for the image surface.
+        :param bool remove_tilt: Remove the linear X and Y tilt from the data.
+        :param bool reference_to_primary: Reference the wavefront to the primary wavelength's reference sphere.
+        :param bool use_exit_pupil: Distort the pupil to the approximate exit pupil shape.
+        :param str polarization: ``None``, ``Ex``, ``Ey``, or ``Ez``. A component adds its polarization phase to the optical path difference.
+        :returns: The data shape.
+        :rtype: dict[str, object]
+        :raises ValueError: A path, field, wavelength, sampling, surface, polarization, or setting cannot be used, or the analysis fails.
+        :raises OpticStudioError: The session is already closed, or OpticStudio cannot answer.
+        """
+
+        return self.call(
+            lambda: _export_wavefront_map(
+                self._system,
+                paths,
+                field,
+                wavelength,
+                sampling,
+                surface,
+                remove_tilt,
+                reference_to_primary,
+                use_exit_pupil,
+                polarization,
             )
         )
 

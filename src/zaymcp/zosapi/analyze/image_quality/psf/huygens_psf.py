@@ -2,7 +2,7 @@
 
 import numpy
 
-from zaymcp.zosapi.analyze.image_quality.psf.export import (
+from zaymcp.zosapi.analyze.image_quality.export import (
     _boolean,
     _close_analysis,
     _export_paths,
@@ -174,6 +174,16 @@ def _export_huygens_psf(
         if not numpy.isfinite(data).any():
             raise ValueError('The Huygens PSF contains no finite values.')
 
+        settings_values = {
+            'image_delta': image_delta,
+            'psf_type': numpy.str_(psf_kind),
+            'normalize': numpy.bool_(normalize),
+            'use_polarization': numpy.bool_(use_polarization),
+            'use_centroid': numpy.bool_(use_centroid),
+            'pupil_sampling': numpy.int64(pupil_size),
+            'image_sampling': numpy.int64(image_size),
+        }
+
         for filename, file_format in files:
             _write_file(
                 filename,
@@ -183,13 +193,10 @@ def _export_huygens_psf(
                 wavelengths,
                 x,
                 y,
-                image_delta,
-                psf_kind,
-                normalize,
-                use_polarization,
-                pupil_size,
-                image_size,
-                use_centroid=use_centroid,
+                settings_values,
+                x_label='x (um)',
+                y_label='y (um)',
+                value_label=psf_kind,
             )
 
         return {

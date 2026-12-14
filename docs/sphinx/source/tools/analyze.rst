@@ -1,7 +1,8 @@
 Analyze
 =======
 
-First-order values, the Single Ray Trace table, and the Huygens and FFT PSF exports.
+First-order values, the Single Ray Trace table, the Huygens and FFT PSF
+exports, and the Wavefront Map export.
 
 First order
 -----------
@@ -25,4 +26,10 @@ FFT PSF
 -------
 
 .. automodule:: zaymcp.tools.analyze.image_quality.psf.fft_psf
+   :members:
+
+Wavefront Map
+-------------
+
+.. automodule:: zaymcp.tools.analyze.image_quality.wavefront.wavefront_map
    :members:

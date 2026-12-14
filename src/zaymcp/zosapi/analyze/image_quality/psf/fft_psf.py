@@ -2,7 +2,7 @@
 
 import numpy
 
-from zaymcp.zosapi.analyze.image_quality.psf.export import (
+from zaymcp.zosapi.analyze.image_quality.export import (
     _boolean,
     _close_analysis,
     _export_paths,
@@ -12,6 +12,7 @@ from zaymcp.zosapi.analyze.image_quality.psf.export import (
     _indices,
     _raise_analysis_message,
     _sampling,
+    _surface,
     _wavelengths,
     _write_file,
 )
@@ -30,16 +31,6 @@ def _psf_type(value: object) -> str:
     if not isinstance(value, str) or value not in _PSF_TYPES:
         choices = ', '.join(_PSF_TYPES)
         raise ValueError(f'psf_type must be one of: {choices}.')
-
-    return value
-
-
-def _surface(value: object) -> int | None:
-    if value is None:
-        return None
-
-    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-        raise ValueError('surface must be an integer of at least 0, or None.')
 
     return value
 
@@ -191,6 +182,15 @@ def _export_fft_psf(
         if not numpy.isfinite(data).any():
             raise ValueError('The FFT PSF contains no finite values.')
 
+        settings_values = {
+            'image_delta': image_delta,
+            'psf_type': numpy.str_(psf_kind),
+            'normalize': numpy.bool_(normalize),
+            'use_polarization': numpy.bool_(use_polarization),
+            'pupil_sampling': numpy.int64(pupil_size),
+            'image_sampling': numpy.int64(image_size),
+        }
+
         for filename, file_format in files:
             _write_file(
                 filename,
@@ -200,12 +200,10 @@ def _export_fft_psf(
                 wavelengths,
                 x,
                 y,
-                image_delta,
-                psf_kind,
-                normalize,
-                use_polarization,
-                pupil_size,
-                image_size,
+                settings_values,
+                x_label='x (um)',
+                y_label='y (um)',
+                value_label=psf_kind,
             )
 
         return {
