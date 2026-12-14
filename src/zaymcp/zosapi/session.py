@@ -593,15 +593,23 @@ class OpticStudioSession:
 
         # Attach to the Interactive Extension dialog the user already opened.
         # Instance 0 means whichever waiting window is available.
+        running = _opticstudio_running()
         application = connection.ConnectAsExtension(self.instance)
 
         if application is None:
-            raise OpticStudioError("Unable to acquire the OpticStudio application.")
+            raise OpticStudioError(_extension_unavailable(running))
+
+        # Without a waiting extension, ZOS-API starts a Server-mode application that has no license.
+        # A real Interactive Extension connection reports Plugin mode.
+        if application.Mode != ZOSAPI.ZOSAPI_Mode.Plugin:
+            application.CloseApplication()
+            raise OpticStudioError(_extension_unavailable(running))
 
         # The open seat must include a license that allows ZOS-API use.
         if not application.IsValidLicenseForAPI:
+            status = str(application.LicenseStatus)
             application.CloseApplication()
-            raise OpticStudioError("The license is not valid for the ZOS-API.")
+            raise OpticStudioError(f"The license is not valid for the ZOS-API ({status}).")
 
         # PrimarySystem is the lens currently displayed in that window.
         system = application.PrimarySystem
@@ -671,6 +679,28 @@ def _initialize_sta():
 
     if result < 0:
         raise OpticStudioError("The ZOS-API thread could not join an STA.")
+
+
+def _opticstudio_running() -> bool:
+    # Checked before ConnectAsExtension, which can start a Server-mode process of its own.
+    import System.Diagnostics
+
+    return len(System.Diagnostics.Process.GetProcessesByName("OpticStudio")) > 0
+
+
+def _extension_unavailable(running: bool) -> str:
+    # ConnectAsExtension reports a missing extension as a Server-mode application with no license.
+    if running:
+        return (
+            "OpticStudio is running, but no Interactive Extension session is waiting. "
+            "In OpticStudio, open Programming > ZOS-API.NET Applications > Interactive Extension, "
+            "then try again. Only one external program can be connected at a time."
+        )
+
+    return (
+        "OpticStudio is not running. Start OpticStudio, open Programming > ZOS-API.NET Applications "
+        "> Interactive Extension, then try again."
+    )
 
 
 def locate_opticstudio(directory: str | None) -> str:
