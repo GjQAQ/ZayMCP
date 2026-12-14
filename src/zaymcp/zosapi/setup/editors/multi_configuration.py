@@ -229,7 +229,7 @@ class MultiConfiguration:
         values: dict[str, object],
     ) -> tuple[str | None, dict[str, int] | None, dict[int, tuple[object, dict[str, object] | None]] | None]:
         if not isinstance(values, dict):
-            raise ValueError('values must be the operand fields to change.')
+            raise TypeError('values must be the operand fields to change.')
 
         operand_type = None
         parameters = None
@@ -353,7 +353,7 @@ class MultiConfiguration:
 
     def _operand_number(self, editor, number: int | None, inserting: bool) -> int:
         if isinstance(number, bool) or not isinstance(number, int):
-            raise ValueError('number is required.')
+            raise TypeError('number is required.')
 
         total = int(editor.NumberOfOperands)
 
@@ -373,7 +373,7 @@ class MultiConfiguration:
 
     def _configuration_number(self, editor, number: int | None, inserting: bool) -> int:
         if isinstance(number, bool) or not isinstance(number, int):
-            raise ValueError('number is required.')
+            raise TypeError('number is required.')
 
         numbers = _configuration_numbers(editor)
 
@@ -399,7 +399,7 @@ class MultiConfiguration:
 
     def _copy_flag(self, values: dict[str, object]) -> bool:
         if not isinstance(values, dict):
-            raise ValueError('values must be the configuration fields to change.')
+            raise TypeError('values must be the configuration fields to change.')
 
         if not values:
             return False
@@ -410,7 +410,7 @@ class MultiConfiguration:
         copy = values['copy']
 
         if not isinstance(copy, bool):
-            raise ValueError('copy must be a boolean.')
+            raise TypeError('copy must be a boolean.')
 
         return copy
 
@@ -438,7 +438,7 @@ def _configuration_key(value: object) -> int:
 def _multi_config_type(value: object) -> str:
     # MultiConfigOperandType has more than a hundred members, so an unknown name is reported without listing them.
     if not isinstance(value, str):
-        raise ValueError('type must be a string.')
+        raise TypeError('type must be a string.')
 
     import clr
     import System

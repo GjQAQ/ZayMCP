@@ -63,7 +63,7 @@ def _export_paths(paths: object) -> list[tuple[str, str]]:
 
     for path in paths:
         if not isinstance(path, str):
-            raise ValueError('Each path must be a string.')
+            raise TypeError('Each path must be a string.')
 
         filename = path.strip()
 
@@ -156,7 +156,7 @@ def _image_delta(value: object) -> float | None:
         return None
 
     if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise ValueError('image_delta must be a number.')
+        raise TypeError('image_delta must be a number.')
 
     number = float(value)
 
@@ -168,7 +168,7 @@ def _image_delta(value: object) -> float | None:
 
 def _boolean(name: str, value: object) -> bool:
     if not isinstance(value, bool):
-        raise ValueError(f'{name} must be a boolean.')
+        raise TypeError(f'{name} must be a boolean.')
 
     return value
 
@@ -419,7 +419,7 @@ def _close_analysis(analysis) -> None:
     # The data is already copied. Closing the window should not replace that result.
     try:
         analysis.Close()
-    except Exception:
+    except Exception:  # noqa: BLE001
         return
 
 

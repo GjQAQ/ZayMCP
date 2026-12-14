@@ -44,7 +44,7 @@ def _close_optimization(tool) -> None:
     # The merit values are already copied. Closing the tool should not replace that result.
     try:
         tool.Close()
-    except Exception:
+    except Exception:  # noqa: BLE001
         return
 
 

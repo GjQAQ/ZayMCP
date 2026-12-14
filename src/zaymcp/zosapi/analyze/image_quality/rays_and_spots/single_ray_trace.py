@@ -15,7 +15,7 @@ _RAY_TRACE_TYPES: tuple[str, ...] = (
 
 def _ray_number(name: str, value: object) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise ValueError(f'{name} must be a number.')
+        raise TypeError(f'{name} must be a number.')
 
     return float(value)
 
@@ -58,7 +58,7 @@ def _raise_analysis_message(message, action: str) -> None:
 
 
 def _analysis_text(results) -> str:
-    handle = tempfile.NamedTemporaryFile(prefix='zaymcp-ray-', suffix='.txt', delete=False)
+    handle = tempfile.NamedTemporaryFile(prefix='zaymcp-ray-', suffix='.txt', delete=False)  # noqa: SIM115
     handle.close()
 
     try:
@@ -72,7 +72,7 @@ def _analysis_text(results) -> str:
     finally:
         os.remove(handle.name)
 
-    if raw.startswith(b'\xff\xfe') or raw.startswith(b'\xfe\xff'):
+    if raw.startswith((b'\xff\xfe', b'\xfe\xff')):
         return raw.decode('utf-16')
 
     return raw.decode('utf-8', errors='replace')
@@ -139,7 +139,7 @@ def _close_analysis(analysis) -> None:
     # The table is already copied. Closing the window should not replace that result.
     try:
         analysis.Close()
-    except Exception:
+    except Exception:  # noqa: BLE001
         return
 
 

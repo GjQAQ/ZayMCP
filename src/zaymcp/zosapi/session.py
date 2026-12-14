@@ -14,23 +14,32 @@ import threading
 import winreg
 
 from zaymcp.zosapi.analyze.image_quality.psf.huygens_psf import _export_huygens_psf
-from zaymcp.zosapi.analyze.image_quality.rays_and_spots.single_ray_trace import _single_ray_trace
+from zaymcp.zosapi.analyze.image_quality.rays_and_spots.single_ray_trace import (
+    _single_ray_trace,
+)
 from zaymcp.zosapi.analyze.others import _read_first_order
 from zaymcp.zosapi.errors import OpticStudioError
 from zaymcp.zosapi.file.lens.new import _new_lens
 from zaymcp.zosapi.file.lens.save import _save_lens
 from zaymcp.zosapi.model.fields import text
-from zaymcp.zosapi.optimize.automatic_optimization.local_optimization import _run_local_optimization
-from zaymcp.zosapi.optimize.automatic_optimization.merit_function import MERIT, _calculate_merit
-from zaymcp.zosapi.optimize.automatic_optimization.optimization_wizard import _apply_optimization_wizard
+from zaymcp.zosapi.optimize.automatic_optimization.local_optimization import (
+    _run_local_optimization,
+)
+from zaymcp.zosapi.optimize.automatic_optimization.merit_function import (
+    MERIT,
+    _calculate_merit,
+)
+from zaymcp.zosapi.optimize.automatic_optimization.optimization_wizard import (
+    _apply_optimization_wizard,
+)
 from zaymcp.zosapi.setup.editors.lens_data import LENS
 from zaymcp.zosapi.setup.editors.multi_configuration import MULTI
 from zaymcp.zosapi.setup.system.explorer import row_editor, setting_group
 
 __all__ = [
+    'SUPPORTED_RELEASE',
     'OpticStudioError',
     'OpticStudioSession',
-    'SUPPORTED_RELEASE',
 ]
 
 #: COM apartment of the thread that owns the ZOS-API objects. 2 is an STA.
@@ -539,7 +548,7 @@ class OpticStudioSession:
         try:
             _initialize_sta()
             self._connect()
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             self._startup_error = exc
             self._close_application()
             self._ready.set()
@@ -559,7 +568,7 @@ class OpticStudioSession:
 
                 try:
                     done.put((True, function()))
-                except Exception as exc:
+                except Exception as exc:  # noqa: BLE001
                     done.put((False, exc))
         finally:
             self._close_application()

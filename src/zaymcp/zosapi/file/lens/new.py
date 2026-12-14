@@ -6,7 +6,7 @@ from zaymcp.zosapi.errors import OpticStudioError
 def _new_lens(system, discard_changes: bool) -> None:
     # New(False) resets the primary system in place and does not save it.
     if not isinstance(discard_changes, bool):
-        raise ValueError('discard_changes must be true or false.')
+        raise TypeError('discard_changes must be true or false.')
 
     try:
         needs_save = bool(system.NeedsSave)

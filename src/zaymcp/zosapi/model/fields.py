@@ -333,7 +333,7 @@ class Rows:
 
     def _row_number(self, data, number: int | None) -> int:
         if isinstance(number, bool) or not isinstance(number, int):
-            raise ValueError('number is required.')
+            raise TypeError('number is required.')
 
         total = int(getattr(data, self.count))
 

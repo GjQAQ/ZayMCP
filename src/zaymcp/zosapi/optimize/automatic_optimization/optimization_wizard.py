@@ -78,7 +78,7 @@ _WIZARD_IMPLIED: tuple[tuple[tuple[str, ...], str, object], ...] = (
 
 def _wizard_integer(name: str, value: object) -> int:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise ValueError(f'{name} must be an integer.')
+        raise TypeError(f'{name} must be an integer.')
 
     if isinstance(value, float) and not value.is_integer():
         raise ValueError(f'{name} must be an integer.')
@@ -89,13 +89,13 @@ def _wizard_integer(name: str, value: object) -> int:
 def _wizard_value(setting: _WizardSetting, value: object) -> object:
     if setting.kind == 'bool':
         if not isinstance(value, bool):
-            raise ValueError(f'{setting.name} must be a boolean.')
+            raise TypeError(f'{setting.name} must be a boolean.')
 
         return value
 
     if setting.kind == 'float':
         if isinstance(value, bool) or not isinstance(value, (int, float)):
-            raise ValueError(f'{setting.name} must be a number.')
+            raise TypeError(f'{setting.name} must be a number.')
 
         return float(value)
 
@@ -123,7 +123,7 @@ def _wizard_assignments(values: object) -> list[tuple[str, object]]:
         values = {}
 
     if not isinstance(values, dict):
-        raise ValueError('values must be the wizard settings to change.')
+        raise TypeError('values must be the wizard settings to change.')
 
     prepared = []
     seen = set()

@@ -57,7 +57,7 @@ def _merit_columns() -> dict[str, object]:
 def _operand_type_name(value: object) -> str:
     # MeritOperandType has several hundred members, so an unknown name is reported without listing them.
     if not isinstance(value, str):
-        raise ValueError('type must be a string.')
+        raise TypeError('type must be a string.')
 
     import clr
     import System
@@ -258,7 +258,7 @@ class MeritFunction:
 
     def _parameter_values(self, value: object) -> dict[str, object]:
         if not isinstance(value, dict):
-            raise ValueError('parameters must be a dictionary of column names.')
+            raise TypeError('parameters must be a dictionary of column names.')
 
         if not value:
             raise ValueError('parameters must contain the columns to change.')
@@ -271,7 +271,7 @@ class MeritFunction:
                 raise ValueError(f'Unknown parameter column {key!r}. Expected a name such as Param1.')
 
             if isinstance(item, bool) or not isinstance(item, (int, float, str)):
-                raise ValueError(f'{key} must be a number or a string.')
+                raise TypeError(f'{key} must be a number or a string.')
 
             prepared[key] = item
 
@@ -402,7 +402,7 @@ class MeritFunction:
 
     def _operand_number(self, editor, number: int | None, inserting: bool) -> int:
         if isinstance(number, bool) or not isinstance(number, int):
-            raise ValueError('number is required.')
+            raise TypeError('number is required.')
 
         total = int(editor.NumberOfOperands)
 

@@ -7,9 +7,9 @@ import mcp.server.mcpserver
 import zaymcp.server as mcp_server
 
 __all__ = [
+    'calculate_merit_function',
     'get_merit_function',
     'set_merit_rows',
-    'calculate_merit_function',
 ]
 
 @mcp_server.server.tool(

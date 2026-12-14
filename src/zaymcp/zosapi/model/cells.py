@@ -4,6 +4,7 @@ import dataclasses
 
 from zaymcp.zosapi.model.fields import text
 
+
 def _cell_value(cell) -> object:
     kind = str(cell.DataType)
 
@@ -158,7 +159,7 @@ def _read_solve(cell) -> dict[str, object]:
 
 def _solve_request(value: object) -> dict[str, object]:
     if not isinstance(value, dict):
-        raise ValueError('solve must be an object with a type.')
+        raise TypeError('solve must be an object with a type.')
 
     kind = value.get('type')
     fields = _SOLVE_FIELDS.get(kind) if isinstance(kind, str) else None
@@ -206,7 +207,7 @@ def _replay_solve(value: object) -> dict[str, object] | None:
 def _solve_field_value(field: _SolveField, value: object) -> object:
     if field.kind == 'column':
         if not isinstance(value, str):
-            raise ValueError('column must be a string.')
+            raise TypeError('column must be a string.')
 
         return value
 
@@ -214,7 +215,7 @@ def _solve_field_value(field: _SolveField, value: object) -> object:
         return _whole_number(field.name, value)
 
     if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise ValueError(f'{field.name} must be a number.')
+        raise TypeError(f'{field.name} must be a number.')
 
     return float(value)
 
@@ -283,7 +284,7 @@ def _fill_solve(data, request: dict[str, object]) -> None:
 
 def _surface_column(name: object):
     if not isinstance(name, str):
-        raise ValueError('column must be a string.')
+        raise TypeError('column must be a string.')
 
     import clr
     import System
@@ -301,7 +302,7 @@ def _surface_column(name: object):
 def _cell_write(label: str, value: object) -> tuple[object, dict[str, object] | None]:
     if not isinstance(value, dict):
         if isinstance(value, bool) or not isinstance(value, (int, float, str)):
-            raise ValueError(f'{label} must be a number or a string.')
+            raise TypeError(f'{label} must be a number or a string.')
 
         return value, None
 
@@ -314,7 +315,7 @@ def _cell_write(label: str, value: object) -> tuple[object, dict[str, object] | 
         item = value['value']
 
         if isinstance(item, bool) or not isinstance(item, (int, float, str)):
-            raise ValueError(f'{label} value must be a number or a string.')
+            raise TypeError(f'{label} value must be a number or a string.')
 
         cell_value = item
 
@@ -325,7 +326,7 @@ def _cell_write(label: str, value: object) -> tuple[object, dict[str, object] | 
 
 def _whole_number(name: str, value: object) -> int:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise ValueError(f'{name} must be an integer.')
+        raise TypeError(f'{name} must be an integer.')
 
     if isinstance(value, float) and not value.is_integer():
         raise ValueError(f'{name} must be an integer.')

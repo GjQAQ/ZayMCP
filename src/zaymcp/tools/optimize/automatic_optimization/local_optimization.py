@@ -5,7 +5,7 @@ import typing
 import mcp.server.mcpserver
 
 import zaymcp.server as mcp_server
-import zaymcp.zosapi.optimize.automatic_optimization.local_optimization as local_optimization
+from zaymcp.zosapi.optimize.automatic_optimization import local_optimization
 
 __all__ = [
     'run_local_optimization',

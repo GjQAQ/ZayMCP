@@ -50,7 +50,7 @@ def _surface_length(name: str, value: object) -> float:
         return math.inf
 
     if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise ValueError(f'{name} must be a number or "{_INFINITY}".')
+        raise TypeError(f'{name} must be a number or "{_INFINITY}".')
 
     return float(value)
 
@@ -88,7 +88,7 @@ def _parameter_columns() -> dict[str, object]:
 def _surface_type_name(value: object) -> str:
     # ``SurfaceType`` lives on the lens data editor, not on SystemData.
     if not isinstance(value, str):
-        raise ValueError('type must be a string.')
+        raise TypeError('type must be a string.')
 
     import clr
     import System
@@ -422,7 +422,7 @@ class LensData:
 
     def _parameter_values(self, value: object) -> dict[str, tuple[object, dict[str, object] | None]]:
         if not isinstance(value, dict):
-            raise ValueError('parameters must be a dictionary of column names.')
+            raise TypeError('parameters must be a dictionary of column names.')
 
         if not value:
             raise ValueError('parameters must contain the columns to change.')
@@ -568,7 +568,7 @@ class LensData:
 
     def _surface_number(self, editor, number: int | None, inserting: bool) -> int:
         if isinstance(number, bool) or not isinstance(number, int):
-            raise ValueError('number is required.')
+            raise TypeError('number is required.')
 
         total = int(editor.NumberOfSurfaces)
         last = total - 1

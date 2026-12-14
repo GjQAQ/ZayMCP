@@ -5,9 +5,10 @@ import os
 from zaymcp.zosapi.errors import OpticStudioError
 from zaymcp.zosapi.model.fields import text
 
+
 def _save_path(path: str) -> str:
     if not isinstance(path, str):
-        raise ValueError('path must be a full file path.')
+        raise TypeError('path must be a full file path.')
 
     filename = path.strip()
 

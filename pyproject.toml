@@ -46,6 +46,9 @@ default-groups = "all"
 package = true
 
 [dependency-groups]
+dev = [
+    "ruff>=0.17.7",
+]
 docs = [
     "furo>=2025.12.19",
     "sphinx>=9.1.1",

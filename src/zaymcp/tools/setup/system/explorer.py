@@ -10,8 +10,8 @@ import zaymcp.server as mcp_server
 
 __all__ = [
     'get_system_settings',
-    'set_system_settings',
     'set_system_rows',
+    'set_system_settings',
 ]
 
 
