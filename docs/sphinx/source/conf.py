@@ -11,8 +11,8 @@ sys.path.insert(0, str(ROOT / 'src'))
 project = 'ZayMCP'
 copyright = '2026, Jiaqi Guo'
 author = 'Jiaqi Guo'
-version = '0.1.0'
-release = '0.1.0'
+version = '0.2.0a1'
+release = '0.2.0a1'
 
 extensions = [
     'sphinx.ext.autodoc',

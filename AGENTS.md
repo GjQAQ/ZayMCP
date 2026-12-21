@@ -6,7 +6,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) for setup, naming, docstrings, tool desc
 
 ## Commands
 
-- `uv sync` — environment in `.venv` (Python 3.12+).
+- `uv sync` — environment in `.venv` (Python 3.12+). Run it after changing the project version or dependencies. Never edit `uv.lock` by hand.
 - `uv run zaymcp` — serve; needs an OpticStudio window waiting on Interactive Extension.
 - `uv run ruff check .` — lint; `uv run ruff format .` — format (single quotes).
 - `uv run sphinx-build -W -b html docs/sphinx/source docs/sphinx/build/html` — docs; Windows only.
