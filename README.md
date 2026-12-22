@@ -62,6 +62,7 @@ Each tool's arguments and return fields travel with the tool schema the host rec
 | Tool | Description |
 | --- | --- |
 | `new_lens` | Replace the open lens with a new lens. Unsaved changes stay unless you discard them. |
+| `open_lens` | Open an existing lens by full path. Unsaved changes stay unless you discard them. |
 | `get_lens_metadata` | Return the lens path, title, mode, and whether the window has unsaved changes. |
 | `save_lens` | Save the current file, or save it to a new path. |
 

@@ -29,6 +29,7 @@ from zaymcp.zosapi.analyze.image_quality.wavefront.wavefront_map import (
 from zaymcp.zosapi.analyze.others import _read_first_order
 from zaymcp.zosapi.errors import OpticStudioError
 from zaymcp.zosapi.file.lens.new import _new_lens
+from zaymcp.zosapi.file.lens.open import _open_lens
 from zaymcp.zosapi.file.lens.save import _save_lens
 from zaymcp.zosapi.model.fields import text
 from zaymcp.zosapi.optimize.automatic_optimization.local_optimization import (
@@ -746,6 +747,26 @@ class OpticStudioSession:
         def write():
             _new_lens(self._system, discard_changes)
 
+            return self._read_lens_file()
+
+        return self.call(write)
+
+    def open_lens(
+        self, path: str, discard_changes: bool = False
+    ) -> dict[str, str | bool]:
+        """
+        Open a lens file in the connected OpticStudio window.
+
+        :param str path: Full path of an existing lens file.
+        :param bool discard_changes: Allow discarding unsaved changes to the current lens.
+        :returns: Lens identity as returned by :meth:`lens_file`.
+        :rtype: dict[str, str | bool]
+        :raises ValueError: The path is invalid, unsaved changes prevent replacement, or loading fails.
+        :raises OpticStudioError: The session is closed or OpticStudio cannot answer.
+        """
+
+        def write():
+            _open_lens(self._system, path, discard_changes)
             return self._read_lens_file()
 
         return self.call(write)

@@ -9,6 +9,12 @@ New lens
 .. automodule:: zaymcp.tools.file.lens.new
    :members:
 
+Open lens
+---------
+
+.. automodule:: zaymcp.tools.file.lens.open
+   :members:
+
 Lens file
 ---------
 
