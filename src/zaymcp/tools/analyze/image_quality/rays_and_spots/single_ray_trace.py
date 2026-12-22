@@ -59,7 +59,7 @@ def get_single_ray_trace(
 
     return mcp_server.read(
         ctx,
-        lambda session: session.single_ray_trace(
+        lambda session: session.analysis.single_ray_trace(
             wavelength, hx, hy, px, py, trace_type
         ),
     )

@@ -10,6 +10,7 @@ from zaymcp.zosapi.model.fields import Attribute, text
 __all__ = [
     'MERIT',
     'MeritFunction',
+    'calculate_merit',
 ]
 
 # Operand data columns from Param1 upward. None until the first read on the ZOS-API thread.
@@ -454,7 +455,14 @@ MERIT = MeritFunction(
 )
 
 
-def _calculate_merit(editor) -> dict[str, object]:
+def calculate_merit(editor) -> dict[str, object]:
+    """
+    Calculate the merit function.
+
+    :param editor: Merit function editor on its owning STA thread.
+    :returns: Merit value and updated operands.
+    """
+
     # Calculate before reading so value and contribution are the new results.
     try:
         raw = editor.CalculateMeritFunction()

@@ -31,4 +31,4 @@ def get_first_order(ctx: mcp.server.mcpserver.Context) -> dict[str, float | str 
     :rtype: dict[str, float | str | None]
     """
 
-    return mcp_server.read(ctx, lambda session: session.first_order())
+    return mcp_server.read(ctx, lambda session: session.analysis.first_order())

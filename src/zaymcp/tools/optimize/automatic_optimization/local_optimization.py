@@ -60,5 +60,5 @@ def run_local_optimization(
 
     return mcp_server.read(
         ctx,
-        lambda session: session.run_local_optimization(algorithm, cycles),
+        lambda session: session.optimization.run_local_optimization(algorithm, cycles),
     )

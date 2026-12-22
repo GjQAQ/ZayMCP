@@ -35,7 +35,7 @@ def _psf_type(value: object) -> str:
     return value
 
 
-def _export_fft_psf(
+def export_fft_psf(
     system,
     paths: object,
     field: object = 1,
@@ -48,6 +48,23 @@ def _export_fft_psf(
     use_polarization: object = False,
     surface: object = None,
 ) -> dict[str, object]:
+    """
+    Export FFT PSF.
+
+    :param system: Primary optical system on its owning STA thread.
+    :param paths: Output file paths.
+    :param field: Field selection.
+    :param wavelength: Wavelength selection.
+    :param pupil_sampling: Pupil grid size.
+    :param image_sampling: Image grid size.
+    :param image_delta: Image sample spacing.
+    :param psf_type: PSF component.
+    :param normalize: Normalize the PSF.
+    :param use_polarization: Use polarization.
+    :param surface: Surface selection.
+    :returns: Export metadata and output paths.
+    """
+
     files = _export_paths(paths)
     fields = _indices('field', field)
     wavelengths = _wavelengths(wavelength)

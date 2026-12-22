@@ -29,5 +29,5 @@ def open_lens(
     """
 
     return mcp_server.read(
-        ctx, lambda session: session.open_lens(path, discard_changes)
+        ctx, lambda session: session.lens.open(path, discard_changes)
     )

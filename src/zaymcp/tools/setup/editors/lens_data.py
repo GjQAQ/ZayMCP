@@ -70,7 +70,7 @@ def get_lens_data(
     :raises ValueError: ``surface`` is outside the editor.
     """
 
-    return mcp_server.read(ctx, lambda session: session.lens_data(surface))
+    return mcp_server.read(ctx, lambda session: session.setup.lens_data(surface))
 
 
 @mcp_server.server.tool(
@@ -104,5 +104,5 @@ def set_lens_rows(
     """
 
     return mcp_server.read(
-        ctx, lambda session: session.set_lens_rows(action, number, values)
+        ctx, lambda session: session.setup.set_lens_rows(action, number, values)
     )

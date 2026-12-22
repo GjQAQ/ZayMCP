@@ -50,7 +50,9 @@ def get_multi_configuration(
     :raises ValueError: ``operand`` is outside the editor.
     """
 
-    return mcp_server.read(ctx, lambda session: session.multi_configuration(operand))
+    return mcp_server.read(
+        ctx, lambda session: session.setup.multi_configuration(operand)
+    )
 
 
 @mcp_server.server.tool(
@@ -85,7 +87,7 @@ def set_multi_configuration_rows(
 
     return mcp_server.read(
         ctx,
-        lambda session: session.set_multi_configuration_rows(
+        lambda session: session.setup.set_multi_configuration_rows(
             section, action, number, values
         ),
     )

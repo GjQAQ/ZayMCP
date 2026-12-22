@@ -49,7 +49,9 @@ def get_merit_function(
     :raises ValueError: ``operand`` is outside the editor.
     """
 
-    return mcp_server.read(ctx, lambda session: session.merit_function(operand))
+    return mcp_server.read(
+        ctx, lambda session: session.optimization.merit_function(operand)
+    )
 
 
 @mcp_server.server.tool(
@@ -85,7 +87,7 @@ def set_merit_rows(
     """
 
     return mcp_server.read(
-        ctx, lambda session: session.set_merit_rows(action, number, values)
+        ctx, lambda session: session.optimization.set_merit_rows(action, number, values)
     )
 
 
@@ -106,4 +108,6 @@ def calculate_merit_function(ctx: mcp.server.mcpserver.Context) -> dict[str, obj
     :raises ValueError: The merit function cannot be calculated.
     """
 
-    return mcp_server.read(ctx, lambda session: session.calculate_merit_function())
+    return mcp_server.read(
+        ctx, lambda session: session.optimization.calculate_merit_function()
+    )

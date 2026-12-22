@@ -29,7 +29,7 @@ def get_lens_metadata(ctx: mcp.server.mcpserver.Context) -> dict[str, str | bool
     :rtype: dict[str, str | bool]
     """
 
-    return mcp_server.read(ctx, lambda session: session.lens_file())
+    return mcp_server.read(ctx, lambda session: session.lens.metadata())
 
 
 @mcp_server.server.tool(
@@ -54,4 +54,4 @@ def save_lens(
     :raises ValueError: The lens has no current file, ``path`` is not a full path, or OpticStudio cannot save.
     """
 
-    return mcp_server.read(ctx, lambda session: session.save(path))
+    return mcp_server.read(ctx, lambda session: session.lens.save(path))

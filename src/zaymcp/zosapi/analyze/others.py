@@ -15,7 +15,14 @@ _FIRST_ORDER: tuple[tuple[str, str, int, int], ...] = (
 )
 
 
-def _read_first_order(system) -> dict[str, float | str | None]:
+def read_first_order(system) -> dict[str, float | str | None]:
+    """
+    Read first-order properties.
+
+    :param system: Primary optical system on its owning STA thread.
+    :returns: First-order values and update status.
+    """
+
     # Update first so the operands see the latest solves.
     status = text(system.UpdateStatus())
     editor = system.MFE

@@ -40,6 +40,8 @@ A feature uses the same path under `tools` and `zosapi`. The path follows the ri
 
 The connection and the STA thread stay in `zosapi/session.py`. The shared read and write model used by the editors stays in `zosapi/model`. A leaf tool module imports the module-level server and decorates it. The server imports every module under `zaymcp.tools` at startup, so a new tool module needs no registration. A module whose name starts with an underscore is treated as a helper and is not imported.
 
+Add a method to the relevant `operations.py` under `zosapi/file/lens`, `zosapi/setup`, `zosapi/analyze`, or `zosapi/optimize`. Tools call these groups through `session.lens`, `session.setup`, `session.analysis`, or `session.optimization`. The session passes each group a dispatcher. Use `self._call(operation)` to run the operation with the primary system on the STA thread. Keep a write and its readback in the same callback. Never return a COM object or dispatch another call from inside the callback.
+
 ### Names
 
 Prefer public attributes, classes, functions, and methods. Use a non-public name only when other code must not touch it. For example, the ZOS-API application object and the methods that use it stay non-public, because they can be used only on the thread that created the application.

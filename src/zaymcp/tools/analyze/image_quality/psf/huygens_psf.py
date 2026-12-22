@@ -76,7 +76,7 @@ def export_huygens_psf(
 
     return mcp_server.read(
         ctx,
-        lambda session: session.export_huygens_psf(
+        lambda session: session.analysis.export_huygens_psf(
             paths,
             field,
             wavelength,

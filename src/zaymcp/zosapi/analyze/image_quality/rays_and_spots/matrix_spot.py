@@ -161,7 +161,7 @@ def _reference_point(
     return chief
 
 
-def _export_matrix_spot(
+def export_matrix_spot(
     system,
     paths: object,
     field: object = None,
@@ -172,6 +172,21 @@ def _export_matrix_spot(
     ignore_lateral_color: object = False,
     surface: object = None,
 ) -> dict[str, object]:
+    """
+    Export the matrix spot diagram.
+
+    :param system: Primary optical system on its owning STA thread.
+    :param paths: Output file paths.
+    :param field: Field selection.
+    :param wavelength: Wavelength selection.
+    :param ray_density: Ray density.
+    :param pattern: Ray pattern.
+    :param refer_to: Spot reference.
+    :param ignore_lateral_color: Ignore lateral color.
+    :param surface: Surface selection.
+    :returns: Export metadata and output paths.
+    """
+
     files = _export_paths(paths)
     density = _ray_density(ray_density)
     pattern_kind = _pattern(pattern)

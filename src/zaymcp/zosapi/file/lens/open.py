@@ -5,7 +5,15 @@ from pathlib import Path
 from zaymcp.zosapi.errors import OpticStudioError
 
 
-def _open_lens(system, path: str, discard_changes: bool) -> None:
+def open_lens(system, path: str, discard_changes: bool) -> None:
+    """
+    Load a lens from disk.
+
+    :param system: Primary optical system on its owning STA thread.
+    :param path: Full lens file path.
+    :param discard_changes: Allow discarding unsaved changes.
+    """
+
     if not isinstance(path, str):
         raise TypeError('path must be a full file path.')
     if not isinstance(discard_changes, bool):

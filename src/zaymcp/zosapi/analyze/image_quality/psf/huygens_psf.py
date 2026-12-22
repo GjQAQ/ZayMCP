@@ -38,7 +38,7 @@ def _psf_type(value: object) -> str:
     return value
 
 
-def _export_huygens_psf(
+def export_huygens_psf(
     system,
     paths: object,
     field: object = 1,
@@ -51,6 +51,23 @@ def _export_huygens_psf(
     use_polarization: object = False,
     use_centroid: object = False,
 ) -> dict[str, object]:
+    """
+    Export Huygens PSF.
+
+    :param system: Primary optical system on its owning STA thread.
+    :param paths: Output file paths.
+    :param field: Field selection.
+    :param wavelength: Wavelength selection.
+    :param pupil_sampling: Pupil grid size.
+    :param image_sampling: Image grid size.
+    :param image_delta: Image sample spacing.
+    :param psf_type: PSF component.
+    :param normalize: Normalize the PSF.
+    :param use_polarization: Use polarization.
+    :param use_centroid: Center on the centroid.
+    :returns: Export metadata and output paths.
+    """
+
     files = _export_paths(paths)
     fields = _indices('field', field)
     wavelengths = _wavelengths(wavelength)

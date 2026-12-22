@@ -2,7 +2,7 @@ Editors
 =======
 
 Each editor object reads a ZOS-API editor into dictionaries and writes those dictionaries back.
-:class:`~zaymcp.zosapi.session.OpticStudioSession` calls these objects from its public methods.
+The session's ``setup`` and ``optimization`` groups call these objects on the STA thread.
 
 :data:`~zaymcp.zosapi.setup.system.explorer.SYSTEM`, :data:`~zaymcp.zosapi.setup.editors.lens_data.LENS`, and :data:`~zaymcp.zosapi.setup.editors.multi_configuration.MULTI` are the column lists those methods use.
 The pages include their descriptions and omit the ZOS-API object values.

@@ -65,7 +65,7 @@ def _row_editor(group: Section | Listing) -> tuple[str, Rows] | None:
     return None
 
 
-#: System Explorer setting groups, keyed by the name passed to OpticStudioSession.system_data.
+#: System Explorer setting groups, keyed by the name passed to SetupOperations.system_data.
 SYSTEM: dict[str, Section | Listing] = {
     'units': Section(
         'Units',

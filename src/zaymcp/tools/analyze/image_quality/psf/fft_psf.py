@@ -73,7 +73,7 @@ def export_fft_psf(
 
     return mcp_server.read(
         ctx,
-        lambda session: session.export_fft_psf(
+        lambda session: session.analysis.export_fft_psf(
             paths,
             field,
             wavelength,

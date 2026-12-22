@@ -3,7 +3,14 @@
 from zaymcp.zosapi.errors import OpticStudioError
 
 
-def _new_lens(system, discard_changes: bool) -> None:
+def new_lens(system, discard_changes: bool) -> None:
+    """
+    Create a new lens.
+
+    :param system: Primary optical system on its owning STA thread.
+    :param discard_changes: Allow discarding unsaved changes.
+    """
+
     # New(False) resets the primary system in place and does not save it.
     if not isinstance(discard_changes, bool):
         raise TypeError('discard_changes must be true or false.')

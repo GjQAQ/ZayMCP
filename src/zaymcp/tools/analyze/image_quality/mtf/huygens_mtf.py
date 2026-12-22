@@ -57,7 +57,7 @@ def export_huygens_mtf(
 
     return mcp_server.read(
         ctx,
-        lambda session: session.export_huygens_mtf(
+        lambda session: session.analysis.export_huygens_mtf(
             paths,
             field,
             wavelength,

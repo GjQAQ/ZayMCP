@@ -63,7 +63,7 @@ def export_wavefront_map(
 
     return mcp_server.read(
         ctx,
-        lambda session: session.export_wavefront_map(
+        lambda session: session.analysis.export_wavefront_map(
             paths,
             field,
             wavelength,

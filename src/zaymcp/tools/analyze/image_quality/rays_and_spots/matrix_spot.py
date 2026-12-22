@@ -69,7 +69,7 @@ def export_matrix_spot(
 
     return mcp_server.read(
         ctx,
-        lambda session: session.export_matrix_spot(
+        lambda session: session.analysis.export_matrix_spot(
             paths,
             field,
             wavelength,

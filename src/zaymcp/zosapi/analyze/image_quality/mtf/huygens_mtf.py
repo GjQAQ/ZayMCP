@@ -16,7 +16,7 @@ from zaymcp.zosapi.analyze.image_quality.export import (
 from zaymcp.zosapi.analyze.image_quality.mtf._series import _series_values
 
 
-def _export_huygens_mtf(
+def export_huygens_mtf(
     system,
     paths: object,
     field: object = 1,
@@ -27,6 +27,21 @@ def _export_huygens_mtf(
     maximum_frequency: object = None,
     use_polarization: object = False,
 ) -> dict[str, object]:
+    """
+    Export Huygens MTF.
+
+    :param system: Primary optical system on its owning STA thread.
+    :param paths: Output file paths.
+    :param field: Field selection.
+    :param wavelength: Wavelength selection.
+    :param pupil_sampling: Pupil grid size.
+    :param image_sampling: Image grid size.
+    :param image_delta: Image sample spacing.
+    :param maximum_frequency: Upper frequency limit.
+    :param use_polarization: Use polarization.
+    :returns: Export metadata and output paths.
+    """
+
     files = _export_paths(paths)
     fields = _indices('field', field)
     wavelengths = _indices('wavelength', wavelength)

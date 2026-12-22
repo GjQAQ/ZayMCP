@@ -185,9 +185,22 @@ def _collect_ray_trace(
     }
 
 
-def _single_ray_trace(
+def single_ray_trace(
     system, wavelength, hx, hy, px, py, trace_type: str
 ) -> dict[str, object]:
+    """
+    Trace one ray.
+
+    :param system: Primary optical system on its owning STA thread.
+    :param wavelength: Wavelength selection.
+    :param hx: Normalized field X coordinate.
+    :param hy: Normalized field Y coordinate.
+    :param px: Normalized pupil X coordinate.
+    :param py: Normalized pupil Y coordinate.
+    :param trace_type: Ray trace table type.
+    :returns: Ray settings and the per-surface table.
+    """
+
     request = _ray_trace_request(wavelength, hx, hy, px, py, trace_type)
 
     import ZOSAPI

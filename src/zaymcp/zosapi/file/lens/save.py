@@ -18,7 +18,14 @@ def _save_path(path: str) -> str:
     return filename
 
 
-def _save_lens(system, path: str | None) -> None:
+def save_lens(system, path: str | None) -> None:
+    """
+    Save the current lens.
+
+    :param system: Primary optical system on its owning STA thread.
+    :param path: Full destination path or None to save in place.
+    """
+
     # A failed save leaves the Interactive Extension session open, so this raises ValueError.
     if path is None:
         if text(system.SystemFile) == '':

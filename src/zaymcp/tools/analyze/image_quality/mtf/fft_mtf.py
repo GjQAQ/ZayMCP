@@ -68,7 +68,7 @@ def export_fft_mtf(
 
     return mcp_server.read(
         ctx,
-        lambda session: session.export_fft_mtf(
+        lambda session: session.analysis.export_fft_mtf(
             paths,
             field,
             wavelength,

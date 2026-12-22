@@ -139,7 +139,7 @@ def get_system_settings(
     :raises ValueError: ``section`` is not a setting group.
     """
 
-    settings = mcp_server.read(ctx, lambda session: session.system_data(section))
+    settings = mcp_server.read(ctx, lambda session: session.setup.system_data(section))
 
     if isinstance(settings, list):
         return _row_list(settings)
@@ -179,7 +179,7 @@ def set_system_settings(
     """
 
     return mcp_server.read(
-        ctx, lambda session: session.set_system_data(section, values)
+        ctx, lambda session: session.setup.set_system_data(section, values)
     )
 
 
@@ -243,6 +243,8 @@ def set_system_rows(
     return _row_list(
         mcp_server.read(
             ctx,
-            lambda session: session.set_system_rows(section, action, number, values),
+            lambda session: session.setup.set_system_rows(
+                section, action, number, values
+            ),
         )
     )

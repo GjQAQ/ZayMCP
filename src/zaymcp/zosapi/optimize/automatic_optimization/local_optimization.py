@@ -8,6 +8,7 @@ from zaymcp.zosapi.model.fields import text
 __all__ = [
     'ALGORITHMS',
     'CYCLES',
+    'run_local_optimization',
 ]
 
 #: Algorithms accepted by local optimization, in dialog order.
@@ -48,7 +49,16 @@ def _close_optimization(tool) -> None:
         return
 
 
-def _run_local_optimization(system, algorithm: str, cycles: str) -> dict[str, object]:
+def run_local_optimization(system, algorithm: str, cycles: str) -> dict[str, object]:
+    """
+    Run local optimization.
+
+    :param system: Primary optical system on its owning STA thread.
+    :param algorithm: Optimization algorithm.
+    :param cycles: Cycle selection.
+    :returns: Optimization settings and merit before and after optimization.
+    """
+
     # Open the dialog only after the arguments are known to be names it accepts.
     algorithm_name = _choice('algorithm', algorithm, ALGORITHMS)
     cycles_name = _choice('cycles', cycles, CYCLES)

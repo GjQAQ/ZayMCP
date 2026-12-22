@@ -32,7 +32,7 @@ def _polarization(value: object) -> str:
     return value
 
 
-def _export_wavefront_map(
+def export_wavefront_map(
     system,
     paths: object,
     field: object = 1,
@@ -44,6 +44,22 @@ def _export_wavefront_map(
     use_exit_pupil: object = False,
     polarization: object = 'None',
 ) -> dict[str, object]:
+    """
+    Export the wavefront map.
+
+    :param system: Primary optical system on its owning STA thread.
+    :param paths: Output file paths.
+    :param field: Field selection.
+    :param wavelength: Wavelength selection.
+    :param sampling: Sampling grid size.
+    :param surface: Surface selection.
+    :param remove_tilt: Remove tilt.
+    :param reference_to_primary: Reference the primary wavelength.
+    :param use_exit_pupil: Use the exit pupil.
+    :param polarization: Polarization selection.
+    :returns: Export metadata and output paths.
+    """
+
     files = _export_paths(paths)
     fields = _indices('field', field)
     wavelengths = _indices('wavelength', wavelength)

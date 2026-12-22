@@ -7,6 +7,7 @@ from zaymcp.zosapi.optimize.automatic_optimization.merit_function import MERIT
 
 __all__ = [
     'SETTING_NAMES',
+    'apply_optimization_wizard',
 ]
 
 
@@ -251,9 +252,17 @@ def _wizard_settings(wizard) -> dict[str, object]:
     return settings
 
 
-def _apply_optimization_wizard(
+def apply_optimization_wizard(
     editor, values: dict[str, object] | None
 ) -> dict[str, object]:
+    """
+    Apply the optimization wizard.
+
+    :param editor: Merit function editor on its owning STA thread.
+    :param values: Wizard controls to change.
+    :returns: Applied settings and resulting operands.
+    """
+
     assignments = _wizard_assignments(values)
 
     # A failed wizard leaves the Interactive Extension session open, so this raises ValueError.

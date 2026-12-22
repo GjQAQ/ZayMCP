@@ -274,5 +274,5 @@ def apply_optimization_wizard(
     """
 
     return mcp_server.read(
-        ctx, lambda session: session.apply_optimization_wizard(values)
+        ctx, lambda session: session.optimization.apply_optimization_wizard(values)
     )

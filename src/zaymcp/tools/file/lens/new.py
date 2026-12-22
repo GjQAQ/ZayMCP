@@ -30,4 +30,4 @@ def new_lens(
     :raises ValueError: The lens has unsaved changes and ``discard_changes`` is false, or OpticStudio cannot create the lens.
     """
 
-    return mcp_server.read(ctx, lambda session: session.new_lens(discard_changes))
+    return mcp_server.read(ctx, lambda session: session.lens.new(discard_changes))
