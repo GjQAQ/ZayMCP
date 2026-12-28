@@ -8,6 +8,7 @@ directory.
 """
 
 import ctypes
+import logging
 import os
 import queue
 import threading
@@ -19,9 +20,10 @@ from zaymcp.zosapi.errors import OpticStudioError
 from zaymcp.zosapi.file.lens.operations import LensOperations
 from zaymcp.zosapi.installation import (
     SUPPORTED_RELEASE,
+    installation_version,
     locate_opticstudio,
     net_helper_path,
-    require_supported_release,
+    warn_if_unexpected_release,
 )
 from zaymcp.zosapi.model.fields import text
 from zaymcp.zosapi.optimize.operations import OptimizationOperations
@@ -188,7 +190,8 @@ class OpticStudioSession:
         clr.AddReference(net_helper_path())
 
         directory = locate_opticstudio(self.directory)
-        require_supported_release(directory)
+        version = installation_version(directory)
+        warn_if_unexpected_release('the installation directory', version)
         self.installation_directory = directory
 
         # These two assemblies are the ZOS-API itself, loaded from that installation.
@@ -233,6 +236,17 @@ class OpticStudioSession:
 
         self._application = application
         self._system = system
+
+        # A waiting window can belong to a different installation.
+        try:
+            release = f'{application.ZOSMajorVersion}.{application.ZOSMinorVersion}'
+        except Exception as exc:  # noqa: BLE001
+            logging.getLogger(__name__).warning(
+                'Could not check the connected OpticStudio version: %s', exc
+            )
+        else:
+            if release != '.'.join(version.split('.')[:2]):
+                warn_if_unexpected_release('the connected window', release)
 
     def _read_version(self) -> dict[str, str | int]:
         # Read on the ZOS-API thread. File versions come from OpticStudio.exe; the rest come from the open application.

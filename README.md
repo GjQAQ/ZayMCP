@@ -11,9 +11,11 @@ An MCP server for Ansys Zemax OpticStudio 2024 R2.
 ## Requirements
 
 - Windows
-- Ansys Zemax OpticStudio 2024 R2
+- Ansys Zemax OpticStudio (2024 R2 is the supported release)
 - Python 3.12 or newer
 - [uv](https://docs.astral.sh/uv/)
+
+If the installation or the connected window uses another release, ZayMCP logs a warning to stderr and continues. Other releases may fail to connect or run individual tools.
 
 ## Quick start
 

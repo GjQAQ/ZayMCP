@@ -1,5 +1,6 @@
-"""Locate and validate the supported OpticStudio installation."""
+"""Locate the OpticStudio installation and report version mismatches."""
 
+import logging
 import os
 import winreg
 
@@ -43,23 +44,37 @@ def locate_opticstudio(directory: str | None) -> str:
     return str(initializer.GetZemaxDirectory())
 
 
-def require_supported_release(directory: str) -> None:
+def installation_version(directory: str) -> str:
     """
-    Reject an OpticStudio installation that is not the supported release.
+    Read the product version of the selected installation.
 
     :param str directory: Installation directory that contains ``OpticStudio.exe``.
-    :raises OpticStudioError: The product version is not 2024 R2.
+    :returns: Product version from the executable.
+    :rtype: str
     """
 
     import System.Diagnostics
 
     executable = os.path.join(directory, 'OpticStudio.exe')
     info = System.Diagnostics.FileVersionInfo.GetVersionInfo(executable)
-    numbers = str(info.ProductVersion).split('.')
+    return str(info.ProductVersion)
 
-    if numbers[:2] != ['24', '2']:
-        raise OpticStudioError(
-            f'OpticStudio {SUPPORTED_RELEASE} is the supported release. Found {info.ProductVersion}.'
+
+def warn_if_unexpected_release(source: str, version: str) -> None:
+    """
+    Log a warning for releases outside the supported major and minor version.
+
+    :param str source: Where the version was read.
+    :param str version: Dotted OpticStudio version.
+    """
+
+    if version.split('.')[:2] != ['24', '2']:
+        logging.getLogger(__name__).warning(
+            'Found OpticStudio %s in %s. ZayMCP targets OpticStudio %s. '
+            'Continuing with unverified compatibility.',
+            version,
+            source,
+            SUPPORTED_RELEASE,
         )
 
 
