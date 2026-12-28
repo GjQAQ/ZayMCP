@@ -200,6 +200,9 @@ class OpticStudioSession:
 
         import ZOSAPI
 
+        logging.getLogger(__name__).info(
+            'Found OpticStudio %s at %s', version, directory
+        )
         connection = ZOSAPI.ZOSAPI_Connection()
 
         if connection is None:

@@ -1886,6 +1886,7 @@ name = "zaymcp"
 version = "0.2.0a1"
 source = { editable = "." }
 dependencies = [
+    { name = "click" },
     { name = "matplotlib" },
     { name = "mcp" },
     { name = "numpy" },
@@ -1905,6 +1906,7 @@ docs = [
 
 [package.metadata]
 requires-dist = [
+    { name = "click", specifier = ">=8.1" },
     { name = "matplotlib", specifier = ">=3.11.2" },
     { name = "mcp", specifier = ">=2.3.0" },
     { name = "numpy", specifier = ">=2.5.5" },

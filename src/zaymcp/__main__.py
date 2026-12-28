@@ -1,3 +1,3 @@
-import zaymcp.server
+import zaymcp.cli
 
-zaymcp.server.main()
+zaymcp.cli.main()

@@ -19,6 +19,18 @@ If the installation or the connected window uses another release, ZayMCP logs a 
 
 ## Quick start
 
+### Check the installation (optional)
+
+Before configuring your MCP host, you can run `uvx zaymcp --version` to check installation.
+
+For a connection check, [open Interactive Extension](#open-interactive-extension) and run:
+
+```powershell
+uvx zaymcp --check
+```
+
+If the check cannot locate OpticStudio, set an environment variable `OPTICSTUDIO_DIRECTORY` as the directory containing `OpticStudio.exe`, and retry.
+
 ### Configure the MCP server
 
 Register the server with the host. `OPTICSTUDIO_DIRECTORY` is the directory that contains `OpticStudio.exe`. The server uses it when Zemax's helper cannot find the installation.

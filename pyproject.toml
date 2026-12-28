@@ -22,6 +22,7 @@ classifiers = [
     "Programming Language :: Python :: 3 :: Only",
 ]
 dependencies = [
+    "click>=8.1",
     "matplotlib>=3.11.2",
     "mcp>=2.3.0",
     "numpy>=2.5.5",
@@ -36,7 +37,7 @@ Repository = "https://github.com/GjQAQ/ZayMCP"
 Issues = "https://github.com/GjQAQ/ZayMCP/issues"
 
 [project.scripts]
-zaymcp = "zaymcp.server:main"
+zaymcp = "zaymcp.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
