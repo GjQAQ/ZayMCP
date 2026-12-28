@@ -2,13 +2,14 @@
 
 import importlib
 import logging
-from importlib.metadata import version
 
 import click
 
+from zaymcp import __version__
+
 
 @click.command('zaymcp', context_settings={'help_option_names': ['-h', '--help']})
-@click.version_option(package_name='zaymcp', message='%(package)s %(version)s')
+@click.version_option(__version__, message='zaymcp %(version)s')
 @click.option(
     '--check',
     'run_check',
@@ -38,7 +39,7 @@ def check() -> None:
     :raises click.ClickException: A dependency or the OpticStudio connection failed.
     """
 
-    click.echo(f'zaymcp {version("zaymcp")}')
+    click.echo(f'zaymcp {__version__}')
     try:
         # Include dependencies loaded only during export or connection.
         for module in ('matplotlib.pyplot', 'scipy.io', 'pythonnet', 'zaymcp.server'):

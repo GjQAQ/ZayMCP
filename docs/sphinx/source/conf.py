@@ -1,3 +1,4 @@
+import importlib.metadata
 import inspect
 import sys
 import typing
@@ -11,8 +12,8 @@ sys.path.insert(0, str(ROOT / 'src'))
 project = 'ZayMCP'
 copyright = '2026, Jiaqi Guo'
 author = 'Jiaqi Guo'
-version = '0.2.0a1'
-release = '0.2.0a1'
+release = importlib.metadata.version('zaymcp')
+version = release
 
 extensions = [
     'sphinx.ext.autodoc',
